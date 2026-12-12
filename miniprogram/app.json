@@ -1,7 +1,7 @@
 {
   "pages": ["pages/study/index"],
   "window": {
-    "navigationBarTitleText": "小舍陪你练英语",
+    "navigationBarTitleText": "She-English",
     "navigationBarBackgroundColor": "#f7f6ef",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#f7f6ef"

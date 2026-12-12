@@ -25,3 +25,6 @@ dist/*
 !dist/xiaoshe.html
 coverage/
 cloudfunctions/xiaoshe/lesson-lines.json
+
+# Built browser bundle. Source lives in web/app.js and web/labels.js.
+/web/ui.js

@@ -143,12 +143,12 @@ test('The standalone page includes runnable scripts and renders without external
   assert.doesNotMatch(page,/<script[^>]+src=|rel="stylesheet"/)
   const app = { addEventListener() {} }
   const context = vm.createContext({
-    document: { querySelector() { return app }, addEventListener() {} },
+    document: { documentElement: {}, querySelector() { return app }, addEventListener() {} },
     window: { addEventListener() {}, scrollTo() {} },
     localStorage: { getItem() { return null } }
   })
   const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-  assert.equal(scripts.length,5)
+  assert.equal(scripts.length,1)
   scripts.forEach(([,code]) => vm.runInContext(code,context))
   assert.match(app.innerHTML,/开始今天的练习/)
   assert.match(app.innerHTML,/听清日期和时间/)

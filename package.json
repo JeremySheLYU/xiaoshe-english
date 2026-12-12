@@ -1,8 +1,8 @@
 {
-  "name": "xiaoshe-english",
-  "version": "0.2.0",
+  "name": "she-english",
+  "version": "0.3.0",
   "private": true,
-  "description": "小舍陪你练英语 · Everyday listening and speaking practice",
+  "description": "She-English · Everyday listening and speaking practice",
   "author": "She LYU",
   "license": "MIT",
   "repository": "github:JeremySheLYU/xiaoshe-english",

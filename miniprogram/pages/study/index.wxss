@@ -167,3 +167,21 @@ page {
 .large .summary-copy { font-size: 36rpx; }
 .assist-summary { display: block; margin-top: 15rpx; font-size: 28rpx; color: #415a46; }
 .large .assist-summary { font-size: 34rpx; }
+
+.language-switch { display: flex; gap: 6rpx; align-items: stretch; padding: 7rpx; margin: 0 0 24rpx; border: 2rpx solid #d9dfd1; border-radius: 19rpx; background: #eeefe5; }
+.shell .language-option { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; flex: 1; padding: 9rpx 4rpx; border: 2rpx solid transparent; border-radius: 13rpx; color: #37513e; background: transparent; font-weight: 500; font-size: 27rpx; }
+.shell .language-option.chosen { background: #fffef8; color: #16483c; border-color: #a7bba5; font-weight: 700; }
+.large .language-option { font-size: 31rpx; }
+.brand-name, .wordmark { letter-spacing: 0; }
+.locale-en .between, .locale-en .list-label { flex-wrap: wrap; gap: 8rpx 16rpx; }
+.locale-en .between .card-title { flex: 1 1 235rpx; }
+.locale-en .audio-status { max-width: 100%; }
+.locale-en .text-action, .locale-en .segment, .locale-en .compact, .locale-en .option-name { white-space: normal; overflow-wrap: break-word; }
+.locale-en .option-copy { flex: 1; }
+.locale-en .week-day { min-width: 0; }
+.locale-en .caption { letter-spacing: .5rpx; }
+
+.startup { min-height: 52vh; display: flex; align-items: center; justify-content: center; }
+.startup-dot { width: 15rpx; height: 15rpx; margin-right: 14rpx; border-radius: 50%; background: #719268; animation: startupPulse 1.3s ease-in-out infinite alternate; }
+@keyframes startupPulse { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .startup-dot { animation: none; } }

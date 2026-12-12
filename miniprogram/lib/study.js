@@ -4,6 +4,8 @@ const { scenes, lesson, respond } = require('./lessons')
 const { createProgress } = require('./progress')
 const { greeting, closing } = require('./greetings')
 
+const { locales, translate, localizeFields } = require('./i18n')
+
 const labels = { partial: '已开口 · 待确认', solo: '独立完成', help: '提示后完成', text: '文字对话', skip: '只练听力' }
 const aids = { zh: '中文讲解', hint: '开头提示', repeat: '重听', slow: '慢速', subtitle: '字幕' }
 const sounds = {
@@ -13,8 +15,12 @@ const sounds = {
 const sceneTitle = id => scenes.find(scene => scene.id === id).title
 const dayList = Array.from({ length: 7 }, (_, i) => i + 1)
 const pad = n => String(n).padStart(2, '0')
-function stamp(ms) {
+function stamp(ms, locale) {
   const date = new Date(ms)
+  if (locale === 'en') {
+    const month = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][date.getMonth()]
+    return month + ' ' + date.getDate() + ', ' + pad(date.getHours()) + ':' + pad(date.getMinutes())
+  }
   return (date.getMonth() + 1) + '月' + date.getDate() + '日 ' + pad(date.getHours()) + ':' + pad(date.getMinutes())
 }
 
@@ -25,6 +31,7 @@ function createStudy(io) {
   const capabilities = io.capabilities
   const live = io.live
   const view = {
+    locale: locales.includes(settings.locale) ? settings.locale : 'zh-CN',
     page: 'home', scenes, planScene: 'call', filter: 'all', period: 'all', error: '', draft: '',
     guided: settings.guided !== false, large: Boolean(settings.large),
     consented: Boolean(settings.consented), canFamily: Boolean(capabilities.family),
@@ -33,6 +40,9 @@ function createStudy(io) {
     canSpeak: Boolean(capabilities.asr), syncing: false, audioState: 'idle',
     recording: false, playing: false, busy: false, audioLabel: sounds.idle
   }
+  const display = {}
+  const t = text => translate(text, view.locale)
+  const confirm = (title, content) => io.confirm(t(title), t(content))
   let session
   let alive = true
   let token = 0
@@ -49,18 +59,20 @@ function createStudy(io) {
     onInterrupt(message) { update({ error: message || '录音已中断，可以重新说一次。' }) }
   })
 
-  function update(changes) {
+  function update(changes, full = false) {
     if (!alive) return
     Object.assign(view, changes)
-    io.render(view, changes)
+    const patch = localizeFields(full || !display.locale ? view : changes, view.locale)
+    Object.assign(display, patch)
+    io.render(display, patch)
   }
 
   function preferences() {
-    const { guided, large, consented, family } = view
-    io.write('preferences', { guided, large, consented, family })
+    const { guided, large, consented, family, locale } = view
+    io.write('preferences', { guided, large, consented, family, locale })
   }
 
-  function refresh() {
+  function refresh(full = false) {
     const records = progress.records()
     const today = progress.today()
     const complete = (id, day) => records.some(r => r.scene === id && r.day === day)
@@ -72,23 +84,25 @@ function createStudy(io) {
     const rows = records.filter(r => view.filter === 'all' || r.scene === view.filter)
       .filter(r => view.period === 'all' || r.at >= startOfPeriod.getTime())
       .map(r => ({
-        id: r.id, date: stamp(r.at), sceneTitle: sceneTitle(r.scene),
+        id: r.id, date: stamp(r.at, view.locale), sceneTitle: sceneTitle(r.scene),
         title: lesson(r.scene, r.day, r.attempt, r.guided).title,
         speakingLabel: labels[r.speaking],
-        listeningLabel: (r.listening ? '听力答对' : '听力待复习') + (r.quizHelp ? '（有辅助）' : ''),
-        duration: Math.floor(r.seconds / 60) + '分' + pad(r.seconds % 60) + '秒'
+        listeningLabel: t(r.listening ? '听力答对' : '听力待复习') + (r.quizHelp ? t('（有辅助）') : ''),
+        duration: view.locale === 'en'
+          ? Math.floor(r.seconds / 60) + 'm ' + pad(r.seconds % 60) + 's'
+          : Math.floor(r.seconds / 60) + '分' + pad(r.seconds % 60) + '秒'
       }))
     update({
       canPlay: Boolean(capabilities.tts || view.family),
       voiceLabel: view.family ? '家人授权合成音色' : capabilities.tts ? '通用合成语音' : '字幕模式',
-      weekCount: progress.weekCount(), summary: progress.summary(), rows,
+      weekCount: progress.weekCount(), summary: progress.summary(view.locale), rows,
       today: { ...today, sceneTitle: sceneTitle(today.scene),
         title: lesson(today.scene, today.day, today.attempt, view.guided).title,
         reviewTitle: today.reviewDay ? lesson(today.scene, today.reviewDay, 0, true).title : '' },
       days: dayList.map(day => ({ day, done: complete(today.scene, day), current: day === today.day })),
       planLessons: dayList.map(day => ({ day, title: lesson(planScene, day, 0, true).title, done: complete(planScene, day) })),
-      status: { ...status, last: status.lastSync ? stamp(status.lastSync) : '尚未同步' }
-    })
+      status: { ...status, last: status.lastSync ? stamp(status.lastSync, view.locale) : '尚未同步' }
+    }, full)
   }
 
   function notice(error) {
@@ -176,7 +190,7 @@ function createStudy(io) {
     if (view.page === 'review') {
       const retry = respond(view.course, view.course.opening, answer)
       const matched = retry.state.phase === 'confirm' || retry.done
-      update({ retryText: answer + (matched ? '  ·  已说出关键信息' : '  ·  可以再听听示范') })
+      update({ retryText: answer + '  ·  ' + t(matched ? '已说出关键信息' : '可以再听听示范') })
       return
     }
     if (view.page !== 'practice' || view.step.done) return
@@ -199,7 +213,7 @@ function createStudy(io) {
     stop()
     const current = token
     if (!view.consented) {
-      const yes = await io.confirm('使用麦克风', io.consent)
+      const yes = await confirm('使用麦克风', io.consent)
       if (!yes || current !== token || !alive) return
       update({ consented: true })
       preferences()
@@ -284,6 +298,12 @@ function createStudy(io) {
       if (r) return start(r.scene, r.day, false, r.attempt + 1)
     },
     restart: () => start(view.course.scene, view.course.day, false, view.course.attempt + 1),
+    language(value) {
+      if (!locales.includes(value) || value === view.locale) return
+      view.locale = value
+      refresh(true)
+      preferences()
+    },
     guided() { update({ guided: !view.guided }); preferences() },
     large() { update({ large: !view.large }); preferences() },
     family() {
@@ -306,19 +326,24 @@ function createStudy(io) {
     answer: index => finish(Number(index)),
     model: () => play([line(view.course.model, 'en', true)]),
     copyId: () => io.copy(capabilities.openid),
-    share: () => io.copy(progress.summary()),
-    privacy: () => io.alert('语音与记录', io.consent + ' 练习结果保留 30 天，可随时清除。' + (io.cloud ? '只有开启同步才上传学习进度。关闭同步后已保存的云端记录仍按原期限清理。' : '本网页的进度仅保存在当前浏览器。')),
+    share: () => io.copy(progress.summary(view.locale)),
+    privacy() {
+      const details = io.cloud ? '只有开启同步才上传学习进度。关闭同步后已保存的云端记录仍按原期限清理。'
+        : live ? '本网页的进度仅保存在当前浏览器。' : '进度只保存在这台设备上。'
+      return io.alert(t('语音与记录'), [io.consent, '练习结果保留 30 天，可随时清除。', details].map(t).join(' '))
+    },
     feedback: () => io.feedback(),
     revoke() { stop(); update({ consented: false, error: '下次使用麦克风前会再次询问。' }); preferences() },
     async clear() {
       if (view.syncing) return
-      const yes = await io.confirm('清除练习记录？', io.cloud ? '清除本机及已关联的云端进度。练习计划会重新开始。' : '清除这个浏览器的学习进度，练习计划会重新开始。')
+      const yes = await confirm('清除练习记录？', io.cloud ? '清除本机及已关联的云端进度。练习计划会重新开始。'
+        : live ? '清除这个浏览器的学习进度，练习计划会重新开始。' : '清除这台设备的学习进度，练习计划会重新开始。')
       if (yes) await synchronize(() => progress.clear())
     },
     async syncToggle() {
       if (!io.cloud || view.syncing) return
       const enabled = view.status.enabled
-      if (!enabled && !await io.confirm('同步练习进度？', '用当前微信账号同步近 30 天的练习日期、场景、耗时、听说结果和提示使用情况。换设备可恢复记录。')) return
+      if (!enabled && !await confirm('同步练习进度？', '用当前微信账号同步近 30 天的练习日期、场景、耗时、听说结果和提示使用情况。换设备可恢复记录。')) return
       await synchronize(() => progress.setSync(!enabled))
     },
     syncNow: () => synchronize()
@@ -340,7 +365,8 @@ function createStudy(io) {
   resume()
   return {
     act, resume, stop, get state() { return view },
-    input(value) { view.draft = value },
+    localized() { return display },
+    input(value) { view.draft = value; display.draft = value },
     dispose() { alive = false; token++; if (live) live.reset(); audio.dispose() }
   }
 }

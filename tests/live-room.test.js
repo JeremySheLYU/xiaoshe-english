@@ -99,12 +99,28 @@ test('The configured web UI exposes voice choice, call consent and a return to t
   const app = { addEventListener(k,fn) { events[k]=fn } }
   const context = vm.createContext({
     window: { addEventListener() {}, scrollTo() {} },
-    document: { body:{dataset:{live:'enabled'}}, addEventListener() {}, querySelector(){return app} },
+    document: { documentElement: {}, body:{dataset:{live:'enabled'}}, addEventListener() {}, querySelector(){return app} },
     localStorage: { getItem(){return null} }, clearInterval
   })
   for (const [,code] of standalone().matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(code,context)
   const click = (action,value) => events.click({target:{closest:()=>({dataset:{action,value}})}})
   assert.match(app.innerHTML,/Meridian/)
+  const select = value => events.change({target:{matches:selector=>selector === 'select[data-language]', value}})
+  assert.equal(context.document.title, 'She-English')
+  select('zh-TW')
+  assert.equal(context.document.documentElement.lang,'zh-TW')
+  assert.match(app.innerHTML,/聽清楚日期和時間/)
+  select('en')
+  assert.equal(context.document.documentElement.lang,'en')
+  assert.match(app.innerHTML,/Listen for the day and time/)
+  click('voiceChoice','gleam')
+  click('start')
+  assert.match(app.innerHTML,/Gleam/)
+  assert.doesNotMatch(app.innerHTML.replaceAll('简体中文','').replaceAll('繁體中文',''),/[\u3400-\u9fff]/)
+  click('home')
+  click('settings')
+  select('zh-CN')
+  click('home')
   click('voiceChoice','gleam')
   click('start')
   assert.match(app.innerHTML,/接通小舍/)

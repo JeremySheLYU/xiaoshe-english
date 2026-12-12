@@ -27,7 +27,7 @@ SOFTWARE.
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6ef">
-  <title>小舍陪你练英语</title>
+  <title>She-English</title>
   <link rel="icon" href="data:,">
   <style>:root { --ink:#143f34; --muted:#567067; --brand:#14604e; --line:#e1e6de; --paper:#f8f8f2; --white:#fffefa; font:17px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink); background:var(--paper) }
 * { box-sizing:border-box }
@@ -225,13 +225,606 @@ hr { border:none; border-top:1px solid var(--line); margin:18px 0 }
  .large .hero { min-height:410px }
  .response form { min-width:100% }
 }
+
+.language-picker { display:inline-flex; align-items:center; position:relative; max-width:100%; color:var(--ink) }
+.language-picker>.icon { position:absolute; left:12px; width:18px; pointer-events:none }
+.language-picker select { appearance:auto; font:inherit; font-size:.88em; color:inherit; cursor:pointer; min-height:44px; background:var(--white); border:1px solid #bacbc0; border-radius:12px; padding:5px 7px 5px 35px; max-width:100% }
+.language-picker select:focus-visible { outline:3px solid #d69b38; outline-offset:3px }
+.brand,.language-picker { flex-shrink:0 }
+html:lang(en) { font-family:system-ui,sans-serif }
+html:lang(zh-TW) { font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif }
+.settings>div { flex-wrap:wrap }
+.live-pick { min-width:0 }
+@media(min-width:781px) and (max-width:1020px) {
+  .mast { flex-wrap:wrap; justify-content:flex-start; gap:8px 16px; padding:8px 0 }
+  .mast nav { margin-left:auto }
+  .mast .nav { padding:0 9px }
+}
+@media(max-width:780px) {
+  .mast .language-picker select { font-size:.82em }
+  .pair { flex-wrap:wrap }
+  .scene { text-align:start }
+  .nav { flex:1; min-width:0; padding-inline:3px; text-align:center }
+  .intro,.mast { min-width:0 }
+}
+@media(max-width:400px) {
+  .mast { gap:6px; flex-wrap:wrap; padding-block:5px }
+  .settings .modes { flex-wrap:wrap }
+  .tools button { overflow-wrap:anywhere; min-width:0 }
+}
 </style>
 </head>
 <body>
   <div id="app"></div>
-  <noscript>请开启 JavaScript 后使用语音练习。</noscript>
+  <noscript><p lang="zh-CN">请开启 JavaScript 以使用 She-English。</p><p lang="zh-TW">請開啟 JavaScript 以使用 She-English。</p><p lang="en">Enable JavaScript to use She-English.</p></noscript>
 <script>
 (() => {const modules = {};
+(function(module, require) {
+'use strict';
+
+// Exact lesson copy mapped to Traditional Chinese and English, in that order.
+module.exports = {
+  "约视频电话": ["約視訊通話", "Plan a video call"],
+  "听懂时间、改约和通话安排。": ["聽懂通話時間，練習改期和確認安排。", "Listen for times, reschedule a call, and confirm the details."],
+  "咖啡店点单": ["在咖啡店點餐", "Order at a coffee shop"],
+  "听懂店员提问，点到自己想喝的饮品。": ["聽懂店員的問題，點一杯自己想喝的飲品。", "Listen to the barista’s questions and order the drink you want."],
+  "车站问路": ["在車站問路", "Ask for directions at a station"],
+  "听懂站台、方向和换乘信息。": ["聽懂月台、方向和轉乘資訊。", "Listen for platform numbers, directions, and where to change trains."],
+  "听清日期和时间": ["聽清楚日期和時間", "Listen for the day and time"],
+  "改约周末": ["把通話改到週末", "Move a call to the weekend"],
+  "商量通话方式": ["商量用哪個程式通話", "Choose an app for the call"],
+  "约定通话时长": ["約好可以聊多久", "Agree on how long to talk"],
+  "约好怎样发提醒": ["約好提醒方式", "Choose how to get a reminder"],
+  "辨认钟点表达": ["聽懂時間的說法", "Recognize different ways to say the time"],
+  "邀请第三位通话人": ["邀請另一位朋友加入通話", "Invite someone else to the call"],
+  "点一杯喜欢的咖啡": ["點一杯喜歡的咖啡", "Order a coffee you like"],
+  "选择替换的奶": ["選擇替換用的奶", "Choose a milk alternative"],
+  "听懂杯型": ["聽懂杯子大小", "Choose a cup size"],
+  "选择冷热": ["選擇冷飲或熱飲", "Order your drink hot or iced"],
+  "堂食还是外带": ["在店裡喝還是外帶", "For here or to go?"],
+  "调整甜度": ["調整甜度", "Choose how sweet you want it"],
+  "找到取餐位置": ["找到取餐位置", "Find where to pick up your order"],
+  "找到出发站台": ["找到列車的出發月台", "Find your departure platform"],
+  "选对行车方向": ["選對行車方向", "Travel in the right direction"],
+  "听清换乘线路": ["聽清楚要轉乘哪條線", "Listen for the line to change to"],
+  "选对出站口": ["選對出站口", "Choose the right exit"],
+  "听指引找售票处": ["按指引找售票處", "Follow directions to the ticket office"],
+  "听清下车站名": ["聽清楚下車站名", "Listen for the name of your stop"],
+  "分清慢车与快车": ["分辨普通列車和特快列車", "Tell local and express trains apart"],
+  "你只有周五下午四点半有空。请和对方约一次视频电话，并在最后确认。": ["你只有週五下午四點半有空。請和對方約一次視訊通話，最後再確認時間。", "You’re only free on Friday at 4:30 p.m. Arrange a video call and confirm the time at the end."],
+  "你只有周二下午三点半有空。请和对方约一次视频电话，并在最后确认。": ["你只有週二下午三點半有空。請和對方約一次視訊通話，最後再確認時間。", "You’re only free on Tuesday at 3:30 p.m. Arrange a video call and confirm the time at the end."],
+  "原来的通话取消了。你只在周六有空，请换到那一天。": ["原訂的通話取消了。你只有週六有空，請和對方改約那一天。", "Your original call was canceled. Saturday is your only free day. Ask to move the call to Saturday."],
+  "原来的通话取消了。你只在周日有空，请换到那一天。": ["原訂的通話取消了。你只有週日有空，請和對方改約那一天。", "Your original call was canceled. Sunday is your only free day. Ask to move the call to Sunday."],
+  "你今天只能用微信。请告诉对方用哪个软件视频。": ["你今天只能用微信。請告訴對方用哪個程式視訊通話。", "WeChat is the only app you can use today. Tell your partner where to make the video call."],
+  "你今天只能用Zoom。请告诉对方用哪个软件视频。": ["你今天只能用 Zoom。請告訴對方用哪個程式視訊通話。", "Zoom is the only app you can use today. Tell your partner where to make the video call."],
+  "你只有十五分钟可以聊天。请说清楚你能聊多久。": ["你只有十五分鐘可以聊天。請說清楚你能聊多久。", "You only have fifteen minutes. Tell your partner how long you can talk."],
+  "你只有二十分钟可以聊天。请说清楚你能聊多久。": ["你只有二十分鐘可以聊天。請說清楚你能聊多久。", "You only have twenty minutes. Tell your partner how long you can talk."],
+  "你希望以一条文字消息的形式收到通话提醒，请告诉对方。": ["你想用文字訊息接收通話提醒，請告訴對方。", "You’d like a reminder by text. Tell your partner how to remind you about the call."],
+  "你希望以一封邮件的形式收到通话提醒，请告诉对方。": ["你想用電郵接收通話提醒，請告訴對方。", "You’d like a reminder by email. Tell your partner how to remind you about the call."],
+  "你的日历上写着九点十分。请听对方核对并说出正确钟点。": ["你的行事曆寫著九點十分。聽對方核對時間，再說出正確的鐘點。", "Your calendar says 9:10. Listen to your partner check the time, then give the correct time."],
+  "你的日历上写着八点一刻。请听对方核对并说出正确钟点。": ["你的行事曆寫著八點一刻。聽對方核對時間，再說出正確的鐘點。", "Your calendar says 8:15. Listen to your partner check the time, then give the correct time."],
+  "这次要请安娜也加入。听清对方的问题，告诉对方要邀请谁。": ["這次要請安娜也加入。聽清楚對方的問題，再說要邀請誰。", "Anna should join this call. Listen to your partner’s question and say who to invite."],
+  "这次要请本也加入。听清对方的问题，告诉对方要邀请谁。": ["這次要請班也加入。聽清楚對方的問題，再說要邀請誰。", "Ben should join this call. Listen to your partner’s question and say who to invite."],
+  "你想点拿铁。听店员介绍后，说出你的选择，再确认订单。": ["你想點拿鐵。聽完店員的介紹，說出你的選擇，再確認訂單。", "You’d like a latte. Listen to the options, place your order, and confirm it."],
+  "你想点卡布奇诺。听店员介绍后，说出你的选择，再确认订单。": ["你想點卡布奇諾。聽完店員的介紹，說出你的選擇，再確認訂單。", "You’d like a cappuccino. Listen to the options, place your order, and confirm it."],
+  "你想把牛奶换成燕麦奶，请告诉店员。": ["你想把牛奶換成燕麥奶，請告訴店員。", "Ask the barista to use oat milk in place of dairy milk."],
+  "你想把牛奶换成豆奶，请告诉店员。": ["你想把牛奶換成豆奶，請告訴店員。", "Ask the barista to use soy milk in place of dairy milk."],
+  "你想要小杯饮品，请选择杯型。": ["你想要小杯飲品，請告訴店員你要的大小。", "You want a small drink. Tell the barista which size you’d like."],
+  "你想要大杯饮品，请选择杯型。": ["你想要大杯飲品，請告訴店員你要的大小。", "You want a large drink. Tell the barista which size you’d like."],
+  "今天你想喝冰的咖啡，请说明冷热。": ["你今天想喝冰咖啡，請告訴店員你想喝冰的還是熱的。", "You’d like an iced coffee today. Tell the barista how you want it served."],
+  "今天你想喝热的咖啡，请说明冷热。": ["你今天想喝熱咖啡，請告訴店員你想喝冰的還是熱的。", "You’d like a hot coffee today. Tell the barista how you want it served."],
+  "你决定外带。请听清店员的问题，说明在哪里喝。": ["你決定外帶。聽清楚店員的問題，再說你要在哪裡喝。", "You’re taking your drink with you. Listen to the question and let the barista know."],
+  "你决定堂食。请听清店员的问题，说明在哪里喝。": ["你決定在店裡喝。聽清楚店員的問題，再說你要在哪裡喝。", "You’re staying to drink your coffee. Listen to the question and let the barista know."],
+  "你的饮料要无糖。请和店员核对甜度。": ["你的飲品要無糖。請和店員確認甜度。", "You’d like no sugar in your drink. Confirm the sweetness with the barista."],
+  "你的饮料要半糖。请和店员核对甜度。": ["你的飲品要半糖。請和店員確認甜度。", "You’d like half the usual sugar in your drink. Confirm the sweetness with the barista."],
+  "你点的是咖啡。听完店员的指引，向对方确认该去哪儿取。": ["你點的是咖啡。聽完店員的指引，向對方確認要去哪裡取。", "You ordered a coffee. Listen to the directions, then check where to collect it."],
+  "你要搭去湖边的列车。听站务员说完，和他核对站台号。": ["你要搭去湖邊的列車。聽完站務員的說明，向對方確認月台號碼。", "You’re taking the train to the lake. Listen to the station attendant and check the platform number."],
+  "你要去博物馆，请听两趟车的方向并核对该坐哪一趟。": ["你要去博物館。聽清楚兩班車的方向，再確認該搭哪一班。", "You’re going to the museum. Listen to the directions of the two trains and confirm which one to take."],
+  "你要去图书馆，请听在哪条线换乘。": ["你要去圖書館，請聽清楚要轉乘哪條線。", "You’re going to the library. Listen for the line you need to change to."],
+  "你要去医院，请听哪个出口离医院近。": ["你要去醫院，請聽哪個出口離醫院較近。", "You’re going to the hospital. Listen for the nearest exit."],
+  "你想去人工售票处，请听要上楼还是下楼。": ["你想去有人服務的售票處，請聽該上樓還是下樓。", "You want the staffed ticket office. Listen for whether to go upstairs or downstairs."],
+  "你要去市场，请听下一站和你该下的站有什么区别。": ["你要去市場。留意下一站的站名，以及你該在哪一站下車。", "You’re going to the market. Listen for the next stop and the stop where you should get off."],
+  "你要到河畔站。听清两种车的停站信息，选一趟能到的。": ["你要到河畔站。聽清楚兩種列車的停站安排，選一班會停靠河畔站的車。", "You need Riverside station. Listen to the stopping pattern of each train and choose the one that stops there."],
+  "after four 表示四点以后。说日期加时间，双方更容易约准。": ["after four 表示四點以後。把日期和時間一起說，雙方更容易約準。", "“After four” means later than 4:00. Give both the day and the time to make the arrangement clear."],
+  "move it to 后面可以直接说新的日期。": ["move it to 後面可以直接說新的日期。", "Put the new day right after “move it to.”"],
+  "on WeChat 和 on Zoom 都可以说明通话平台。": ["on WeChat 和 on Zoom 都可以說明通話平台。", "Use “on WeChat” or “on Zoom” to say which app you’ll use."],
+  "for 加一段时间，描述一件事能持续多久。": ["for 後面加一段時間，可以說明一件事會持續多久。", "Use “for” with a length of time to say how long something lasts."],
+  "可以说 send me a text 或 email me。": ["可以說 send me a text 或 email me。", "Try “send me a text” or “email me.”"],
+  "ten past nine 是九点十分；quarter past eight 是八点一刻。": ["ten past nine 是九點十分，quarter past eight 是八點一刻。", "“Ten past nine” is 9:10. “Quarter past eight” is 8:15."],
+  "invite 后面可以直接接人名。": ["invite 後面可以直接接人名。", "Say the person’s name right after “invite.”"],
+  "点单可以说 Could I have…? 或 I’d like…。": ["點餐時可以說 Could I have…? 或 I’d like…。", "Try “Could I have…?” or “I’d like…” when you order."],
+  "with oat milk 或 with soy milk 可以说明替换用奶。": ["用 with oat milk 或 with soy milk 就能說明想換哪一種奶。", "Say “with oat milk” or “with soy milk” to ask for your preferred milk."],
+  "用 A small, please 等短句也能点清楚。": ["用 A small, please 這樣的短句，也能清楚表達杯子大小。", "A short answer such as “A small, please” is enough to specify the size."],
+  "点冰咖啡可以说 iced 或 cold。": ["點冰咖啡可以說 iced 或 cold。", "Use “iced” or “cold” when ordering a cold coffee."],
+  "店员问 For here or to go? 时，可以只回答其中一种。": ["店員問 For here or to go? 時，直接回答其中一個選項就可以。", "When the barista asks “For here or to go?”, you can answer with either phrase."],
+  "no sugar 与 half sugar 分别表示无糖和半糖。": ["no sugar 和 half sugar 分別表示無糖和半糖。", "“No sugar” means none. “Half sugar” means half the usual amount."],
+  "pick up 在这里表示取走已经做好的饮品。": ["這裡的 pick up 是指領取已經做好的飲品。", "Here, “pick up” means collect a drink once it’s ready."],
+  "听见 platform 时，可以特别留意后面的数字。": ["聽到 platform 時，留意後面的數字。", "When you hear “platform,” listen for the number that follows."],
+  "eastbound 和 westbound 是向东和向西行驶。": ["eastbound 是向東行駛，westbound 是向西行駛。", "“Eastbound” means traveling east. “Westbound” means traveling west."],
+  "change to 表示换乘，后面接线路。": ["change to 表示轉乘，後面接路線名稱。", "Use “change to” followed by the name of the line you’ll take next."],
+  "exit 后的字母表示出口，听不清可以请对方再说一次。": ["exit 後面的字母是出口代號。聽不清楚，可以請對方再說一次。", "The letter after “exit” identifies the way out. Ask for a repeat if you miss it."],
+  "upstairs 是楼上，downstairs 是楼下。": ["upstairs 是樓上，downstairs 是樓下。", "“Upstairs” means on a higher floor. “Downstairs” means on a lower floor."],
+  "get off at 后面可以接下车站名。": ["get off at 後面可以接下車站名。", "Say the name of your stop after “get off at.”"],
+  "skip a stop 表示这班车会直接开过该站。": ["skip a stop 表示這班車會直接駛過該站。", "If a train “skips a stop,” it passes through without stopping."],
+  "对方周四两点或周五四点以后有空。": ["對方週四兩點或週五四點以後有空。", "Your partner is free on Thursday at two or on Friday after four."],
+  "对方周一两点或周二三点以后有空。": ["對方週一兩點或週二三點以後有空。", "Your partner is free on Monday at two or on Tuesday after three."],
+  "再核对一下任务卡和对方提供的信息，然后换个说法试试。": ["再看一次任務卡，核對對方提供的資訊，然後換個說法試試。", "Check your task card against what you heard. Then try saying it another way."],
+  "对方没有听清，请重说关键词，或听一次提示。": ["對方沒有聽清楚。請重說關鍵詞，或聽一次提示。", "Your partner didn’t catch that. Repeat the key words or listen to the hint."],
+  "你已经说对了一部分，请补上日期或时间。": ["你已經說對了一部分。請補上還沒說的日期或時間。", "You’ve given part of the answer. Add the missing day or time."],
+  "对方在等你确认，可以说 yes 或 no，也可以重说安排。": ["對方在等你確認。可以說 yes 或 no，也可以再說一次剛才的安排。", "Your partner is waiting for confirmation. Say “yes” or “no,” or repeat the details."],
+  "好，那就重新核对。请把你想要的安排再说一次。": ["好，那就重新核對。請把你想要的安排再說一次。", "Let’s check again. Tell your partner one more time what you’d like."],
+  "你已经把通话安排说清楚了。可以接着听一段新的留言。": ["你已經說清楚通話安排了。接下來可以聽一段新的留言。", "You’ve made the arrangements for your call. Now listen to a new message."],
+  "你已经和店员核对了自己的需求。可以接着听一段新的留言。": ["你已經和店員確認自己的需求了。接下來可以聽一段新的留言。", "You’ve confirmed what you need with the barista. Now listen to a new message."],
+  "你已经听懂指引并向站务员核对了信息。可以接着听一段新的留言。": ["你已經聽懂指引，也和站務員確認了。接下來可以聽一段新的留言。", "You’ve followed the directions and checked the details with the station attendant. Now listen to a new message."],
+  "对方今天有事，在问周末改到哪一天。": ["對方今天有事，想知道可以改到週末哪一天。", "Your partner is busy today and wants to know which day this weekend works for you."],
+  "对方在问用哪个软件打电话。": ["對方想知道要用哪個程式通話。", "Your partner is asking which app you’d like to use for the call."],
+  "对方说了自己的安排，正在问你有多少时间。": ["對方說了自己的安排，現在想知道你有多少時間。", "Your partner has told you their plans and is asking how much time you have."],
+  "对方想知道该用什么方式提醒你。": ["對方想知道該用什麼方式提醒你。", "Your partner would like to know how to remind you."],
+  "对方手里写的钟点可能有误，请说你看到的。": ["對方記下的時間可能有誤，請說出你看到的時間。", "Your partner may have written down the wrong time. Say what you have in your calendar."],
+  "对方在核对要邀请的人。": ["對方在確認要邀請誰。", "Your partner is checking who to invite."],
+  "店员介绍了两种饮品，请选你想喝的。": ["店員介紹了兩種飲品，請選你想喝的那一種。", "The barista has offered two drinks. Choose the one you’d like."],
+  "店员在问你想加哪一种奶。": ["店員想知道你要加哪一種奶。", "The barista is asking which milk you’d like."],
+  "店员正在问饮品的杯型。": ["店員想知道你要多大的杯子。", "The barista is asking what size drink you want."],
+  "店员想确认饮品的温度。": ["店員想確認你要冷飲還是熱飲。", "The barista is checking whether you want a hot or cold drink."],
+  "店员需要知道你会在店里喝还是带出去。": ["店員想知道你會在店裡喝，還是要外帶。", "The barista needs to know whether you’re staying here or taking your drink with you."],
+  "店员可以调整加糖的量，请说明你的偏好。": ["店員可以調整糖量。請說說你喜歡的甜度。", "The barista can adjust the sugar. Say how sweet you want your drink."],
+  "食物和咖啡的取餐地点不同，请听咖啡在哪里取。": ["食物和咖啡的取餐地點不同，請聽清楚咖啡要在哪裡取。", "Food and coffee have different pickup points. Listen for where to collect your coffee."],
+  "市区和湖边是不同目的地，留意去湖边的站台号。": ["市區和湖邊是兩個不同的目的地。留意去湖邊的月台號碼。", "The city and the lake are different destinations. Listen for the platform for the lake."],
+  "听方向和目的地的对应关系。": ["聽清楚每個方向分別通往哪個目的地。", "Listen for which direction takes you to each destination."],
+  "请听到达中央站之后要换的线路。": ["請聽清楚到了中央站之後要轉乘哪條線。", "Listen for which line to change to after you reach Central."],
+  "学校和医院对应不同出口。": ["去學校和去醫院要走不同的出口。", "The school and the hospital use different exits."],
+  "售票机和人工售票处在不同楼层。": ["售票機和有人服務的售票處在不同樓層。", "The ticket machines and the staffed ticket office are on different floors."],
+  "下一站和去市场要下的站可能不同。": ["下一站和去市場要下車的那一站可能不同。", "The next stop may be different from the stop you need for the market."],
+  "有一趟车今天不停河畔站，请听该坐哪一种。": ["今天有一班車不停河畔站。請聽清楚該搭哪一種列車。", "One service skips Riverside today. Listen for the type of train you need."],
+  "对方听到的是周五下午四点半，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「週五下午四點半」。請用英語確認，或說明要怎麼改。", "Your partner heard “Friday at 4:30 p.m.” Confirm in English or explain what to change."],
+  "对方再说了一遍：周五下午四点半。请确认。": ["對方又說了一次「週五下午四點半」，請確認。", "Your partner repeated “Friday at 4:30 p.m.” Confirm whether that’s right."],
+  "对方听到的是周二下午三点半，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「週二下午三點半」。請用英語確認，或說明要怎麼改。", "Your partner heard “Tuesday at 3:30 p.m.” Confirm in English or explain what to change."],
+  "对方再说了一遍：周二下午三点半。请确认。": ["對方又說了一次「週二下午三點半」，請確認。", "Your partner repeated “Tuesday at 3:30 p.m.” Confirm whether that’s right."],
+  "对方听到的是周六，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「週六」。請用英語確認，或說明要怎麼改。", "Your partner heard “Saturday”. Confirm in English or explain what to change."],
+  "对方再说了一遍：周六。请确认。": ["對方又說了一次「週六」，請確認。", "Your partner repeated “Saturday”. Confirm whether that’s right."],
+  "对方听到的是周日，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「週日」。請用英語確認，或說明要怎麼改。", "Your partner heard “Sunday”. Confirm in English or explain what to change."],
+  "对方再说了一遍：周日。请确认。": ["對方又說了一次「週日」，請確認。", "Your partner repeated “Sunday”. Confirm whether that’s right."],
+  "对方听到的是微信，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「微信」。請用英語確認，或說明要怎麼改。", "Your partner heard “WeChat”. Confirm in English or explain what to change."],
+  "对方再说了一遍：微信。请确认。": ["對方又說了一次「微信」，請確認。", "Your partner repeated “WeChat”. Confirm whether that’s right."],
+  "对方听到的是Zoom，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「Zoom」。請用英語確認，或說明要怎麼改。", "Your partner heard “Zoom”. Confirm in English or explain what to change."],
+  "对方再说了一遍：Zoom。请确认。": ["對方又說了一次「Zoom」，請確認。", "Your partner repeated “Zoom”. Confirm whether that’s right."],
+  "对方听到的是十五分钟，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「十五分鐘」。請用英語確認，或說明要怎麼改。", "Your partner heard “fifteen minutes”. Confirm in English or explain what to change."],
+  "对方再说了一遍：十五分钟。请确认。": ["對方又說了一次「十五分鐘」，請確認。", "Your partner repeated “fifteen minutes”. Confirm whether that’s right."],
+  "对方听到的是二十分钟，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「二十分鐘」。請用英語確認，或說明要怎麼改。", "Your partner heard “twenty minutes”. Confirm in English or explain what to change."],
+  "对方再说了一遍：二十分钟。请确认。": ["對方又說了一次「二十分鐘」，請確認。", "Your partner repeated “twenty minutes”. Confirm whether that’s right."],
+  "对方听到的是一条文字消息，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「一則文字訊息」。請用英語確認，或說明要怎麼改。", "Your partner heard “a text message”. Confirm in English or explain what to change."],
+  "对方再说了一遍：一条文字消息。请确认。": ["對方又說了一次「一則文字訊息」，請確認。", "Your partner repeated “a text message”. Confirm whether that’s right."],
+  "对方听到的是一封邮件，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「一封電郵」。請用英語確認，或說明要怎麼改。", "Your partner heard “an email”. Confirm in English or explain what to change."],
+  "对方再说了一遍：一封邮件。请确认。": ["對方又說了一次「一封電郵」，請確認。", "Your partner repeated “an email”. Confirm whether that’s right."],
+  "对方听到的是九点十分，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「九點十分」。請用英語確認，或說明要怎麼改。", "Your partner heard “9:10”. Confirm in English or explain what to change."],
+  "对方再说了一遍：九点十分。请确认。": ["對方又說了一次「九點十分」，請確認。", "Your partner repeated “9:10”. Confirm whether that’s right."],
+  "对方听到的是八点一刻，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「八點一刻」。請用英語確認，或說明要怎麼改。", "Your partner heard “8:15”. Confirm in English or explain what to change."],
+  "对方再说了一遍：八点一刻。请确认。": ["對方又說了一次「八點一刻」，請確認。", "Your partner repeated “8:15”. Confirm whether that’s right."],
+  "对方听到的是安娜，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「安娜」。請用英語確認，或說明要怎麼改。", "Your partner heard “Anna”. Confirm in English or explain what to change."],
+  "对方再说了一遍：安娜。请确认。": ["對方又說了一次「安娜」，請確認。", "Your partner repeated “Anna”. Confirm whether that’s right."],
+  "对方听到的是本，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「班」。請用英語確認，或說明要怎麼改。", "Your partner heard “Ben”. Confirm in English or explain what to change."],
+  "对方再说了一遍：本。请确认。": ["對方又說了一次「班」，請確認。", "Your partner repeated “Ben”. Confirm whether that’s right."],
+  "对方听到的是拿铁，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「拿鐵」。請用英語確認，或說明要怎麼改。", "Your partner heard “a latte”. Confirm in English or explain what to change."],
+  "对方再说了一遍：拿铁。请确认。": ["對方又說了一次「拿鐵」，請確認。", "Your partner repeated “a latte”. Confirm whether that’s right."],
+  "对方听到的是卡布奇诺，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「卡布奇諾」。請用英語確認，或說明要怎麼改。", "Your partner heard “a cappuccino”. Confirm in English or explain what to change."],
+  "对方再说了一遍：卡布奇诺。请确认。": ["對方又說了一次「卡布奇諾」，請確認。", "Your partner repeated “a cappuccino”. Confirm whether that’s right."],
+  "对方听到的是燕麦奶，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「燕麥奶」。請用英語確認，或說明要怎麼改。", "Your partner heard “oat milk”. Confirm in English or explain what to change."],
+  "对方再说了一遍：燕麦奶。请确认。": ["對方又說了一次「燕麥奶」，請確認。", "Your partner repeated “oat milk”. Confirm whether that’s right."],
+  "对方听到的是豆奶，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「豆奶」。請用英語確認，或說明要怎麼改。", "Your partner heard “soy milk”. Confirm in English or explain what to change."],
+  "对方再说了一遍：豆奶。请确认。": ["對方又說了一次「豆奶」，請確認。", "Your partner repeated “soy milk”. Confirm whether that’s right."],
+  "对方听到的是小杯，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「小杯」。請用英語確認，或說明要怎麼改。", "Your partner heard “a small”. Confirm in English or explain what to change."],
+  "对方再说了一遍：小杯。请确认。": ["對方又說了一次「小杯」，請確認。", "Your partner repeated “a small”. Confirm whether that’s right."],
+  "对方听到的是大杯，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「大杯」。請用英語確認，或說明要怎麼改。", "Your partner heard “a large”. Confirm in English or explain what to change."],
+  "对方再说了一遍：大杯。请确认。": ["對方又說了一次「大杯」，請確認。", "Your partner repeated “a large”. Confirm whether that’s right."],
+  "对方听到的是冰的，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「冰的」。請用英語確認，或說明要怎麼改。", "Your partner heard “iced”. Confirm in English or explain what to change."],
+  "对方再说了一遍：冰的。请确认。": ["對方又說了一次「冰的」，請確認。", "Your partner repeated “iced”. Confirm whether that’s right."],
+  "对方听到的是热的，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「熱的」。請用英語確認，或說明要怎麼改。", "Your partner heard “hot”. Confirm in English or explain what to change."],
+  "对方再说了一遍：热的。请确认。": ["對方又說了一次「熱的」，請確認。", "Your partner repeated “hot”. Confirm whether that’s right."],
+  "对方听到的是外带，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「外帶」。請用英語確認，或說明要怎麼改。", "Your partner heard “to go”. Confirm in English or explain what to change."],
+  "对方再说了一遍：外带。请确认。": ["對方又說了一次「外帶」，請確認。", "Your partner repeated “to go”. Confirm whether that’s right."],
+  "对方听到的是堂食，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「在店裡喝」。請用英語確認，或說明要怎麼改。", "Your partner heard “for here”. Confirm in English or explain what to change."],
+  "对方再说了一遍：堂食。请确认。": ["對方又說了一次「在店裡喝」，請確認。", "Your partner repeated “for here”. Confirm whether that’s right."],
+  "对方听到的是无糖，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「無糖」。請用英語確認，或說明要怎麼改。", "Your partner heard “no sugar”. Confirm in English or explain what to change."],
+  "对方再说了一遍：无糖。请确认。": ["對方又說了一次「無糖」，請確認。", "Your partner repeated “no sugar”. Confirm whether that’s right."],
+  "对方听到的是半糖，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「半糖」。請用英語確認，或說明要怎麼改。", "Your partner heard “half sugar”. Confirm in English or explain what to change."],
+  "对方再说了一遍：半糖。请确认。": ["對方又說了一次「半糖」，請確認。", "Your partner repeated “half sugar”. Confirm whether that’s right."],
+  "对方听到的是侧面的柜台，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「側面的櫃台」。請用英語確認，或說明要怎麼改。", "Your partner heard “the side counter”. Confirm in English or explain what to change."],
+  "对方再说了一遍：侧面的柜台。请确认。": ["對方又說了一次「側面的櫃台」，請確認。", "Your partner repeated “the side counter”. Confirm whether that’s right."],
+  "对方听到的是取餐窗口，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「取餐窗口」。請用英語確認，或說明要怎麼改。", "Your partner heard “the pickup window”. Confirm in English or explain what to change."],
+  "对方再说了一遍：取餐窗口。请确认。": ["對方又說了一次「取餐窗口」，請確認。", "Your partner repeated “the pickup window”. Confirm whether that’s right."],
+  "对方听到的是三号站台，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「三號月台」。請用英語確認，或說明要怎麼改。", "Your partner heard “platform three”. Confirm in English or explain what to change."],
+  "对方再说了一遍：三号站台。请确认。": ["對方又說了一次「三號月台」，請確認。", "Your partner repeated “platform three”. Confirm whether that’s right."],
+  "对方听到的是五号站台，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「五號月台」。請用英語確認，或說明要怎麼改。", "Your partner heard “platform five”. Confirm in English or explain what to change."],
+  "对方再说了一遍：五号站台。请确认。": ["對方又說了一次「五號月台」，請確認。", "Your partner repeated “platform five”. Confirm whether that’s right."],
+  "对方听到的是往东的方向，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「往東的方向」。請用英語確認，或說明要怎麼改。", "Your partner heard “eastbound”. Confirm in English or explain what to change."],
+  "对方再说了一遍：往东的方向。请确认。": ["對方又說了一次「往東的方向」，請確認。", "Your partner repeated “eastbound”. Confirm whether that’s right."],
+  "对方听到的是往西的方向，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「往西的方向」。請用英語確認，或說明要怎麼改。", "Your partner heard “westbound”. Confirm in English or explain what to change."],
+  "对方再说了一遍：往西的方向。请确认。": ["對方又說了一次「往西的方向」，請確認。", "Your partner repeated “westbound”. Confirm whether that’s right."],
+  "对方听到的是绿线，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「綠線」。請用英語確認，或說明要怎麼改。", "Your partner heard “the green line”. Confirm in English or explain what to change."],
+  "对方再说了一遍：绿线。请确认。": ["對方又說了一次「綠線」，請確認。", "Your partner repeated “the green line”. Confirm whether that’s right."],
+  "对方听到的是蓝线，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「藍線」。請用英語確認，或說明要怎麼改。", "Your partner heard “the blue line”. Confirm in English or explain what to change."],
+  "对方再说了一遍：蓝线。请确认。": ["對方又說了一次「藍線」，請確認。", "Your partner repeated “the blue line”. Confirm whether that’s right."],
+  "对方听到的是B 出口，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「B 出口」。請用英語確認，或說明要怎麼改。", "Your partner heard “exit B”. Confirm in English or explain what to change."],
+  "对方再说了一遍：B 出口。请确认。": ["對方又說了一次「B 出口」，請確認。", "Your partner repeated “exit B”. Confirm whether that’s right."],
+  "对方听到的是D 出口，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「D 出口」。請用英語確認，或說明要怎麼改。", "Your partner heard “exit D”. Confirm in English or explain what to change."],
+  "对方再说了一遍：D 出口。请确认。": ["對方又說了一次「D 出口」，請確認。", "Your partner repeated “exit D”. Confirm whether that’s right."],
+  "对方听到的是楼上，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「樓上」。請用英語確認，或說明要怎麼改。", "Your partner heard “upstairs”. Confirm in English or explain what to change."],
+  "对方再说了一遍：楼上。请确认。": ["對方又說了一次「樓上」，請確認。", "Your partner repeated “upstairs”. Confirm whether that’s right."],
+  "对方听到的是楼下，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「樓下」。請用英語確認，或說明要怎麼改。", "Your partner heard “downstairs”. Confirm in English or explain what to change."],
+  "对方再说了一遍：楼下。请确认。": ["對方又說了一次「樓下」，請確認。", "Your partner repeated “downstairs”. Confirm whether that’s right."],
+  "对方听到的是橡树街站，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「橡樹街站」。請用英語確認，或說明要怎麼改。", "Your partner heard “Oak Street station”. Confirm in English or explain what to change."],
+  "对方再说了一遍：橡树街站。请确认。": ["對方又說了一次「橡樹街站」，請確認。", "Your partner repeated “Oak Street station”. Confirm whether that’s right."],
+  "对方听到的是公园路站，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「公園路站」。請用英語確認，或說明要怎麼改。", "Your partner heard “Park Road station”. Confirm in English or explain what to change."],
+  "对方再说了一遍：公园路站。请确认。": ["對方又說了一次「公園路站」，請確認。", "Your partner repeated “Park Road station”. Confirm whether that’s right."],
+  "对方听到的是普通慢车，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「普通列車」。請用英語確認，或說明要怎麼改。", "Your partner heard “the local train”. Confirm in English or explain what to change."],
+  "对方再说了一遍：普通慢车。请确认。": ["對方又說了一次「普通列車」，請確認。", "Your partner repeated “the local train”. Confirm whether that’s right."],
+  "对方听到的是快车，请用英语确认，或者告诉对方需要修改。": ["對方聽到的是「特快列車」。請用英語確認，或說明要怎麼改。", "Your partner heard “the express train”. Confirm in English or explain what to change."],
+  "对方再说了一遍：快车。请确认。": ["對方又說了一次「特快列車」，請確認。", "Your partner repeated “the express train”. Confirm whether that’s right."],
+  "现在几点通话？": ["現在改為幾點通話？", "What time is the call now?"],
+  "能聊多长时间？": ["可以聊多久？", "How long can they talk?"],
+  "还需要邀请谁？": ["還需要邀請誰？", "Who still needs an invitation?"],
+  "接下来怎样联系？": ["接下來會怎樣聯絡？", "How will they get in touch next?"],
+  "通话几点开始？": ["通話幾點開始？", "What time does the call start?"],
+  "最后约在哪一天？": ["最後約在哪一天？", "Which day did they agree on?"],
+  "今天怎么发链接？": ["今天會怎樣傳送連結？", "How will the link be sent today?"],
+  "朋友喝什么？": ["朋友要喝什麼？", "What will the friend drink?"],
+  "果汁有什么特点？": ["果汁是怎樣準備的？", "How is the juice served?"],
+  "怎么知道饮品做好了？": ["怎樣知道飲品做好了？", "How will you know your drink is ready?"],
+  "中杯多少钱？": ["中杯多少錢？", "How much is a medium?"],
+  "茶本身是什么甜度？": ["這杯茶本身是什麼甜度？", "How sweet is the tea as served?"],
+  "店里还有哪种奶？": ["店裡還有哪種奶？", "Which milk is still available?"],
+  "顾客想带走什么？": ["顧客想帶走什麼？", "What does the customer want to take away?"],
+  "今天去机场到几号站台？": ["今天去機場要到幾號月台？", "Which platform is the airport train using today?"],
+  "去书店走哪个出口？": ["去書店要走哪個出口？", "Which exit leads to the bookshop?"],
+  "慢车几点开？": ["普通列車幾點開出？", "What time does the slow train leave?"],
+  "换乘之后坐哪条线？": ["轉乘後要搭哪條線？", "Which line do you take after changing trains?"],
+  "去剧院在哪站下？": ["去劇院要在哪一站下車？", "Where should you get off for the theatre?"],
+  "去体育场选哪个方向？": ["去體育場要搭哪個方向的車？", "Which direction do you take for the stadium?"],
+  "电梯在哪里？": ["升降機在哪裡？", "Where is the lift?"],
+  "半小时": ["半小時", "Half an hour"],
+  "一小时": ["一小時", "One hour"],
+  "十分钟": ["十分鐘", "Ten minutes"],
+  "莉莉": ["莉莉", "Lily"],
+  "两个人": ["兩個人", "Both people"],
+  "萨姆": ["山姆", "Sam"],
+  "打手机": ["打手機", "Call a mobile"],
+  "发邮件": ["發電郵", "Send an email"],
+  "打视频": ["打視訊電話", "Make a video call"],
+  "周日": ["週日", "Sunday"],
+  "周一": ["週一", "Monday"],
+  "周二": ["週二", "Tuesday"],
+  "发短信": ["發短訊", "Send a text"],
+  "打电话": ["打電話", "Make a phone call"],
+  "浓缩咖啡": ["濃縮咖啡", "Espresso"],
+  "热巧克力": ["熱巧克力", "Hot chocolate"],
+  "茶": ["茶", "Tea"],
+  "热的": ["熱的", "Hot"],
+  "冰凉但没加冰块": ["冰涼但沒有加冰塊", "Cold, with no ice cubes"],
+  "加了冰块": ["加了冰塊", "With ice cubes"],
+  "看收据时间": ["看收據上的時間", "Check the time on the receipt"],
+  "留意店员叫名字": ["留意店員叫名字", "Listen for the barista to call your name"],
+  "看手机短信": ["看手機短訊", "Check your text messages"],
+  "4 美元": ["4 美元", "$4"],
+  "3 美元": ["3 美元", "$3"],
+  "1 美元": ["1 美元", "$1"],
+  "无糖": ["無糖", "Unsweetened"],
+  "半糖": ["半糖", "Half sugar"],
+  "加了蜂蜜": ["加了蜂蜜", "Sweetened with honey"],
+  "豆奶": ["豆奶", "Soy milk"],
+  "燕麦奶": ["燕麥奶", "Oat milk"],
+  "杏仁奶": ["杏仁奶", "Almond milk"],
+  "茶和三明治": ["茶和三明治", "The tea and the sandwich"],
+  "三明治": ["三明治", "The sandwich"],
+  "八号": ["八號", "Platform 8"],
+  "六号": ["六號", "Platform 6"],
+  "十号": ["十號", "Platform 10"],
+  "C 出口": ["C 出口", "Exit C"],
+  "A 出口": ["A 出口", "Exit A"],
+  "D 出口": ["D 出口", "Exit D"],
+  "红线": ["紅線", "The red line"],
+  "蓝线": ["藍線", "The blue line"],
+  "黄线": ["黃線", "The yellow line"],
+  "山路站": ["山路站", "Hill Road"],
+  "终点站": ["終點站", "The last stop"],
+  "集市广场站": ["集市廣場站", "Market Square"],
+  "向北": ["向北", "Northbound"],
+  "向南": ["向南", "Southbound"],
+  "向西": ["向西", "Westbound"],
+  "闸机右边": ["閘機右邊", "To the right of the gate"],
+  "左手边": ["左手邊", "On your left"],
+  "楼外": ["大樓外面", "Outside the building"],
+  "2:00": ["2:00", "2:00"],
+  "2:30": ["2:30", "2:30"],
+  "3:30": ["3:30", "3:30"],
+  "6:15": ["6:15", "6:15"],
+  "5:45": ["5:45", "5:45"],
+  "6:20": ["6:20", "6:20"],
+  "10:20": ["10:20", "10:20"],
+  "10:00": ["10:00", "10:00"],
+  "9:40": ["9:40", "9:40"],
+  "moved it to half past three 表示现已改到三点半。": ["moved it to half past three 表示現在已經改到三點半。", "“Moved it to half past three” tells you the new time is 3:30."],
+  "午饭前有半小时，能用来聊天的只有十分钟。": ["午飯前有半小時，但能用來聊天的只有十分鐘。", "There’s half an hour until lunch, but only ten minutes are available for the call."],
+  "莉莉已经到了，需要邀请的是 Sam。": ["莉莉已經到了，還要邀請的是 Sam。", "Lily is already there. Sam is the one who needs an invitation."],
+  "ring your mobile 表示拨打手机。": ["ring your mobile 表示打你的手機。", "“Ring your mobile” means call your cell phone."],
+  "a quarter to six 是差一刻六点，也就是五点四十五。": ["a quarter to six 是差一刻六點，也就是五點四十五分。", "“A quarter to six” means fifteen minutes before six, or 5:45."],
+  "the following Monday 是接下来的周一。": ["the following Monday 是接下來的週一。", "“The following Monday” means the Monday coming after that Sunday."],
+  "today I’ll text you 表示今天发短信。": ["today I’ll text you 表示今天會發短訊給你。", "“Today I’ll text you” tells you the link will come by text today."],
+  "for my friend 前面的饮品是 hot chocolate。": ["for my friend 前面說的飲品是 hot chocolate。", "The drink named just before “for my friend” is hot chocolate."],
+  "果汁是冷的，didn’t put ice 表示没有放冰块。": ["果汁是冷的，didn’t put ice 表示沒有加冰塊。", "The juice is cold. “Didn’t put ice in it” means there are no ice cubes."],
+  "we’ll call your name 表示店员会叫名字。": ["we’ll call your name 表示店員會叫你的名字。", "“We’ll call your name” means the barista will say your name when the drink is ready."],
+  "中杯比三美元的小杯贵一美元。": ["小杯三美元，中杯再貴一美元。", "A small is three dollars. A medium is one dollar more, so it costs four dollars."],
+  "without sugar 表示本身无糖，蜂蜜另放。": ["without sugar 表示茶本身無糖，蜂蜜另外放。", "“Without sugar” means the tea is unsweetened. The honey is on the side."],
+  "run out of 是用完了，还能选 almond milk。": ["run out of 是用完了，現在還能選 almond milk。", "“Run out of” means there’s none left. Almond milk is still available."],
+  "pack the sandwich to go 是将三明治打包带走。": ["pack the sandwich to go 是把三明治打包帶走。", "“Pack the sandwich to go” means wrap the sandwich for takeaway."],
+  "used to 说的是以前，今天用八号站台。": ["used to 說的是以前的安排，今天要到八號月台。", "“Used to” describes the old arrangement. The train uses platform eight today."],
+  "A 出口关闭，去书店要走 C 出口。": ["A 出口關閉了，去書店要走 C 出口。", "Exit A is closed. Take exit C for the bookshop."],
+  "the slow one leaves at ten twenty 指慢车十点二十发车。": ["the slow one leaves at ten twenty 表示普通列車十點二十分開出。", "“The slow one leaves at ten twenty” gives the slow train’s departure time as 10:20."],
+  "change to the yellow line 表示换乘黄线。": ["change to the yellow line 表示轉乘黃線。", "“Change to the yellow line” tells you which line to take next."],
+  "剧院对应 Market Square 站。": ["去劇院要在 Market Square 站下車。", "Market Square is the stop for the theatre."],
+  "for the stadium 后面说的是 southbound。": ["for the stadium 之後說的是 southbound。", "After “for the stadium,” you hear “take a southbound train.”"],
+  "lift 是电梯，on your left 表示在左手边。": ["lift 是升降機，on your left 表示在左手邊。", "“Lift” means elevator. “On your left” tells you where to find it."],
+};
+
+modules["./lesson-locales"] = module.exports;
+})({exports:{}}, id => modules[id]);
+(function(module, require) {
+'use strict'
+
+// Exact source messages are shared by the browser, WeChat and cloud adapters.
+// Each pair contains Traditional Chinese followed by English.
+module.exports = {
+  '练习记录格式不完整，请更新小程序后重试。': ['練習紀錄格式不完整，請更新小程式後再試。', 'The practice record is incomplete. Update the mini program and try again.'],
+  '请校准手机时间后再同步。': ['請校準手機時間後再同步。', 'Check the time on your phone, then sync again.'],
+  '一次同步的练习记录过多或格式不正确。': ['這次同步的練習紀錄太多，或紀錄格式有誤。', 'There are too many practice records to sync at once, or their format is invalid.'],
+  '最近三十天的记录已达到同步容量。': ['最近 30 天的練習紀錄已達同步上限。', 'You’ve reached the sync limit for the past 30 days of practice.'],
+  '清除请求格式有误。': ['清除紀錄的請求格式有誤。', 'The request to clear your records was invalid.'],
+  '今天的语音额度已用完，明天可以继续。': ['今天的語音額度已用完，明天可以繼續。', 'You’ve reached today’s voice limit. You can use voice again tomorrow.'],
+  '过期练习清理暂未完成。': ['過期練習紀錄尚未清理完畢。', 'Cleanup of expired practice records is incomplete.'],
+  '请从微信小程序重新进入。': ['請重新打開微信小程式。', 'Please reopen the WeChat mini program.'],
+  '语音识别尚未开启，可以先用文字作答。': ['語音辨識尚未啟用，你可以先輸入文字作答。', 'Speech recognition isn’t enabled yet. You can type your answer.'],
+  '请选择课程中的一句话播放。': ['請選擇課程中的一句話播放。', 'Choose a sentence from the lesson to play.'],
+  '这句话暂时无法朗读。': ['暫時無法朗讀這句話。', 'This sentence can’t be read aloud right now.'],
+  '家庭音色仅供已授权家人播放课程内的句子。': ['獲授權的家人可以使用家庭音色播放課程中的句子。', 'Only authorized family members can use the family voice, and only for sentences from the lesson.'],
+  '通用语音暂未开启。': ['通用語音尚未啟用。', 'The standard voice hasn’t been enabled yet.'],
+  '这个操作暂不支持，请更新小程序。': ['暫時不支援這項操作，請更新小程式。', 'This action isn’t supported. Please update the mini program.'],
+  '语音暂时无法播放，请重试或查看字幕。': ['暫時無法播放語音，請再試一次或查看字幕。', 'Audio couldn’t play. Try again or read the captions.'],
+  '识别暂时不可用，请重试或输入文字。': ['語音辨識暫時無法使用，請再試一次或輸入文字。', 'Speech recognition is unavailable. Try again or type your answer.'],
+  '云端暂时无法连接，请稍后重试。': ['暫時無法連線到雲端，請稍後再試。', 'Can’t connect to the cloud right now. Please try again later.'],
+  '没听清这句话，可以再录一次或输入文字。': ['沒聽清楚這句話，你可以再錄一次或輸入文字。', 'We couldn’t make out that sentence. Record it again or type your answer.'],
+  '这段录音无效或太长，请重新录一段短句。': ['這段錄音無效或太長，請重新錄一句短句。', 'The recording is invalid or too long. Record a short sentence and try again.'],
+
+  '没有麦克风权限。你可以在浏览器设置里允许录音，或输入英文回答。': ['未獲麥克風使用權限。你可以在瀏覽器設定中允許錄音，或輸入英文作答。', 'Microphone access is off. Allow recording in your browser settings or type your answer in English.'],
+  '此浏览器未开放语音识别。你可以输入英文回答。': ['這個瀏覽器未開放語音辨識，你可以輸入英文作答。', 'Speech recognition isn’t available in this browser. You can type your answer in English.'],
+  '没有可用的麦克风。请连接设备，或输入英文回答。': ['沒有可用的麥克風。請接上麥克風，或輸入英文作答。', 'No microphone is available. Connect one or type your answer in English.'],
+  '当前设备的语音识别服务未提供英语。请使用文字回答。': ['這部裝置的語音辨識服務不支援英語，請輸入文字作答。', 'Speech recognition on this device doesn’t support English. Please type your answer.'],
+  '浏览器连接不到语音识别服务。你可以重试，或输入英文回答。': ['瀏覽器無法連線到語音辨識服務。你可以再試一次，或輸入英文作答。', 'Your browser can’t reach the speech recognition service. Try again or type your answer in English.'],
+  '没有听清这句话。你可以再说一次，或输入英文回答。': ['沒聽清楚這句話。你可以再說一次，或輸入英文作答。', 'We couldn’t make out that sentence. Say it again or type your answer in English.'],
+  '录音中断了，请重新录音。': ['錄音中斷了，請重新錄音。', 'Recording was interrupted. Please record again.'],
+  '语音操作已取消。': ['語音操作已取消。', 'Audio request canceled.'],
+  '缺少朗读内容。': ['沒有可朗讀的內容。', 'There’s no text to read aloud.'],
+  '当前浏览器无法朗读，请查看英文原句。': ['這個瀏覽器無法朗讀，請查看英文原句。', 'This browser can’t read aloud. You can read the English sentence instead.'],
+  '朗读失败，请检查设备语音或查看原句。': ['朗讀失敗，請檢查裝置的語音設定，或查看原句。', 'Read-aloud failed. Check your device’s speech settings or read the original sentence.'],
+  '朗读未能完成，请重试或查看原句。': ['朗讀中斷了，請再試一次或查看原句。', 'Read-aloud stopped early. Try again or read the original sentence.'],
+  '无法播放这段语音，请查看英文原句。': ['無法播放這段語音，請查看英文原句。', 'This audio couldn’t play. You can read the English sentence instead.'],
+  '麦克风已断开，请重录或输入英文。': ['麥克風已斷線，請重新錄音或輸入英文。', 'Your microphone disconnected. Record again or type your answer in English.'],
+  '请通过 HTTPS 或本机地址打开页面后再录音。': ['請透過 HTTPS 或本機網址開啟這個頁面，再開始錄音。', 'Open this page over HTTPS or on localhost to record.'],
+  '当前浏览器没有语音识别。请使用支持的浏览器，或输入英文回答。': ['這個瀏覽器不支援語音辨識。請使用支援的瀏覽器，或輸入英文作答。', 'This browser doesn’t support speech recognition. Use a supported browser or type your answer in English.'],
+  '语音识别中断，请重录或输入英文。': ['語音辨識中斷了，請重新錄音或輸入英文。', 'Speech recognition stopped. Record again or type your answer in English.'],
+  '录音未启动，请检查麦克风权限。': ['錄音未能啟動，請檢查麥克風權限。', 'Recording didn’t start. Check microphone permissions.'],
+  '麦克风未启动。请检查浏览器权限，或输入英文回答。': ['麥克風未能啟動。請檢查瀏覽器權限，或輸入英文作答。', 'Your microphone didn’t start. Check browser permissions or type your answer in English.'],
+  '无法启动麦克风，请检查浏览器权限。': ['無法啟動麥克風，請檢查瀏覽器權限。', 'Your microphone couldn’t start. Check your browser permissions.'],
+  '请先录音再提交。': ['請先錄音，再按傳送。', 'Record your answer before sending it.'],
+  '页面已离开，本轮录音已取消。回来后可以重录。': ['你已離開頁面，本輪錄音已取消。回來後可以重新錄音。', 'You left the page, so this recording was canceled. You can record again when you return.'],
+
+  '实时语音连接中断了。请检查网络后重新开始。': ['即時語音連線中斷了，請檢查網絡後重新開始。', 'The live voice connection was interrupted. Check your network and start again.'],
+  '无法建立实时语音连接。请检查网络和服务配置后重试。': ['無法建立即時語音連線，請檢查網絡和服務設定後再試。', 'The live voice call couldn’t connect. Check your network and service settings, then try again.'],
+  '已取消连接。': ['已取消連線。', 'Connection canceled.'],
+  '连接参数未被接受。请检查所选音色与项目配置。': ['連線設定未獲接受，請檢查所選音色與專案設定。', 'The connection settings were rejected. Check the selected voice and your project settings.'],
+  '项目密钥未通过验证。请重新启动并检查密钥。': ['專案金鑰未通過驗證，請重新啟動並檢查金鑰。', 'The project API key couldn’t be verified. Restart and check the key.'],
+  '请确认项目已获 GPT-Live 权限，且所在地区受支持。': ['請確認專案已獲 GPT-Live 使用權限，且所在地區支援這項服務。', 'Check that your project has GPT-Live access and that your region is supported.'],
+  '此项目无法访问 GPT-Live 1.1。': ['這個專案無法使用 GPT-Live 1.1。', 'This project can’t access GPT-Live 1.1.'],
+  '语音服务暂时没有可用额度或已达到请求上限，请稍后再试。': ['語音服務目前沒有可用額度，或已達請求上限，請稍後再試。', 'The voice service has no remaining quota or has reached its request limit. Try again later.'],
+  '实时语音服务尚未就绪，请检查本机服务配置。': ['即時語音服務尚未就緒，請檢查本機服務設定。', 'The live voice service isn’t ready. Check the local service settings.'],
+  '实时语音服务已结束本次通话。': ['即時語音服務已結束這次通話。', 'The live voice service ended the call.'],
+  '实时语音服务未能处理这次请求，请重新连接。': ['即時語音服務未能處理這次請求，請重新連線。', 'The live voice service couldn’t process the request. Please reconnect.'],
+  '请在支持麦克风的浏览器中，通过本机地址或 HTTPS 打开。': ['請使用支援麥克風的瀏覽器，透過本機網址或 HTTPS 開啟。', 'Open the page on localhost or over HTTPS in a browser that supports microphone access.'],
+  '麦克风权限未开启，请允许录音后再试。': ['麥克風權限尚未開啟，請允許錄音後再試。', 'Microphone access is off. Allow recording and try again.'],
+  '无法使用麦克风，请检查设备后再试。': ['無法使用麥克風，請檢查裝置後再試。', 'Your microphone isn’t available. Check your device and try again.'],
+  '没有可用的麦克风。': ['沒有可用的麥克風。', 'No microphone is available.'],
+  '浏览器未能播放声音，请允许本站播放后重新连接。': ['瀏覽器未能播放聲音，請允許這個網站播放音訊，再重新連線。', 'Your browser couldn’t play the audio. Allow sound for this site, then reconnect.'],
+  '请先结束当前通话。': ['請先結束目前的通話。', 'End the current call first.'],
+  '连接超时，请检查麦克风权限及网络后重试。': ['連線逾時，請檢查麥克風權限及網絡後再試。', 'The connection timed out. Check your microphone permissions and network, then try again.'],
+  '请先接通实时语音。': ['請先接通即時語音。', 'Connect to the live voice call first.'],
+  '缺少要发送的文字。': ['沒有可傳送的文字。', 'There’s no text to send.'],
+  '通话中断了。可以重新接通，或退出练习。': ['通話中斷了。你可以重新接通，或離開練習。', 'The call was interrupted. You can reconnect or exit the lesson.'],
+  '语音连接已中断，请重新接通。': ['語音連線已中斷，請重新接通。', 'The voice call disconnected. Please reconnect.'],
+  '本次五分钟通话已结束。': ['這次五分鐘通話已結束。', 'Your five-minute call has ended.'],
+  '暂时无法接通，请重试。': ['暫時無法接通，請再試一次。', 'The call couldn’t connect. Please try again.'],
+  '请先用本机启动器启用 GPT-Live。': ['請先使用本機啟動器啟用 GPT-Live。', 'Enable GPT-Live using the local launcher first.'],
+  '请从小舍的本机页面启动通话。': ['請從 She-English 的本機網頁啟動通話。', 'Start the call from the local She-English page.'],
+  '请先在本机启动器中配置 OpenAI 项目密钥。': ['請先在本機啟動器中設定 OpenAI 專案金鑰。', 'Set your OpenAI project API key in the local launcher first.'],
+  '连接请求过大，请重试。': ['連線請求過大，請再試一次。', 'The connection request was too large. Please try again.'],
+  '连接请求无效。': ['連線請求無效。', 'The connection request was invalid.'],
+  '请选择有效的课程和语音。': ['請選擇有效的課程和音色。', 'Choose a valid lesson and voice.'],
+  '通话正在连接或启动过于频繁，请稍后再试。': ['通話正在連線，或短時間內已嘗試太多次。請稍後再試。', 'A call is already connecting, or too many calls were started recently. Try again in a moment.'],
+  'Live 未接受连接参数，请检查所选音色与项目配置。': ['Live 未接受連線設定，請檢查所選音色與專案設定。', 'Live rejected the connection settings. Check the selected voice and your project settings.'],
+  '项目密钥未通过验证，请重新启动并检查密钥。': ['專案金鑰未通過驗證，請重新啟動並檢查金鑰。', 'The project API key couldn’t be verified. Restart and check the key.'],
+  '此项目暂时无法访问 GPT-Live 1.1。': ['這個專案暫時無法使用 GPT-Live 1.1。', 'This project can’t access GPT-Live 1.1 right now.'],
+  '请查看 OpenAI 项目余额、用量和并发限制。': ['請查看 OpenAI 專案餘額、用量及同時連線數上限。', 'Check your OpenAI project balance, usage, and concurrent request limit.'],
+  'Live 服务暂时未响应，请稍后再试。': ['Live 服務暫時沒有回應，請稍後再試。', 'The live service didn’t respond. Please try again later.'],
+  'Live 返回的连接信息不完整。': ['Live 傳回的連線資訊不完整。', 'The live service returned incomplete connection information.'],
+  '连接 OpenAI 失败，请检查网络和服务可用性。': ['無法連線到 OpenAI，請檢查網絡及服務狀態。', 'Can’t connect to OpenAI. Check your network and the service status.'],
+
+  '操作已取消。': ['操作已取消。', 'Action canceled.'],
+  '没有收到录音，请再试一次。': ['沒有收到錄音，請再試一次。', 'No recording was received. Please try again.'],
+  '录音失败，请检查麦克风权限后重试。': ['錄音失敗，請檢查麥克風權限後再試。', 'Recording failed. Check microphone permissions and try again.'],
+  '录音未能结束，请重试。': ['未能結束錄音，請再試一次。', 'The recording couldn’t be stopped. Please try again.'],
+  '暂时没有收到语音，请再试一次。': ['暫時沒有收到語音，請再試一次。', 'No audio was received. Please try again.'],
+  '家庭音色暂时不可用，请切换到通用音色。': ['家庭音色暫時無法使用，請切換到通用音色。', 'The family voice is unavailable. Switch to the standard voice.'],
+  '语音暂时无法保存，请检查手机可用空间后重试。': ['暫時無法儲存語音，請檢查手機的可用空間後再試。', 'The audio couldn’t be saved. Check your phone’s available storage and try again.'],
+  '语音未能播放，请重试。': ['無法播放語音，請再試一次。', 'Audio couldn’t play. Please try again.'],
+  '需要先同意隐私保护指引才能录音，您也可以继续听力练习。': ['錄音前須先同意私隱保護指引，你也可以繼續做聽力練習。', 'To record, first agree to the privacy notice. You can also continue with listening practice.'],
+  '麦克风未授权。您可以在小程序设置中允许录音，也可以继续听力练习。': ['尚未授予麥克風權限。你可以在小程式設定中允許錄音，也可以繼續做聽力練習。', 'Microphone access is off. Allow recording in the mini program settings or continue with listening practice.'],
+  '麦克风正被占用，请稍后重试。': ['麥克風正在使用中，請稍後再試。', 'The microphone is in use. Please try again in a moment.'],
+  '无法启动录音，请检查麦克风权限后重试。': ['無法開始錄音，請檢查麥克風權限後再試。', 'Recording couldn’t start. Check microphone permissions and try again.'],
+  '请先录一段英语，再点发送。': ['請先錄一段英語，再按傳送。', 'Record your answer in English, then tap Send.'],
+  '这段录音正在识别中。': ['正在辨識這段錄音。', 'Your recording is being transcribed.'],
+  '读取录音失败，请重新录音。': ['未能讀取錄音，請重新錄音。', 'The recording couldn’t be read. Please record again.'],
+  '这段录音是空的，请重新录音。': ['這段錄音是空的，請重新錄音。', 'The recording is empty. Please record again.'],
+  '没有听清，请再说一次。': ['沒聽清楚，請再說一次。', 'We couldn’t hear that clearly. Please say it again.'],
+  '这次练习记录无效，请检查手机时间后重试。': ['這次練習紀錄無效，請檢查手機時間後再試。', 'This practice record is invalid. Check your phone’s clock and try again.'],
+  '云端未确认同步。请保留本机记录并重试。': ['雲端尚未確認同步成功。請保留本機紀錄，再試一次。', 'The cloud hasn’t confirmed the sync. Keep the records on this device and try again.'],
+  '未连接云服务': ['尚未連線到雲端服務', 'Not connected to the cloud service.'],
+  '本机记录已清除，云端删除待重试。': ['本機紀錄已清除，雲端刪除仍待重試。', 'Your local records were cleared. Cloud deletion is pending and needs to be retried.'],
+  '请检查网络。': ['請檢查網絡連線。', 'Please check your network connection.'],
+  '当前版本仅在本机保存，请在已配置云服务的小程序中开启同步。': ['這個版本只會在本機儲存紀錄。請在已設定雲端服務的小程式中啟用同步。', 'This version saves records on this device. To sync, enable sync in a mini program with cloud services configured.'],
+  '当前为本机体验。请在已配置云服务的小程序中开启同步。': ['目前使用本機模式。請在已設定雲端服務的小程式中啟用同步。', 'You’re using local mode. To sync, enable sync in a mini program with cloud services configured.'],
+  '云端暂时不可用，请稍后重试。': ['雲端服務暫時無法使用，請稍後再試。', 'The cloud service is unavailable. Please try again later.'],
+  '云端没有返回结果，请重试。': ['雲端沒有傳回結果，請再試一次。', 'The cloud service returned no result. Please try again.'],
+  '微信云开发已连接': ['已連線到微信雲開發', 'Connected to WeChat CloudBase'],
+  '连接失败，本次为本机体验。重新打开可重连。': ['連線失敗，這次將使用本機模式。重新開啟即可嘗試連線。', 'Connection failed. You’re in local mode for this session. Reopen the mini program to reconnect.'],
+  '当前为本机体验。配置微信云开发后可同步进度和使用语音。': ['目前使用本機模式。設定微信雲開發後，即可同步進度和使用語音。', 'You’re in local mode. Setting up WeChat CloudBase enables progress sync and voice features.'],
+  '发送后，本轮英语录音会交给腾讯云做语音识别。小舍不保存原音，识别文本只在本次练习中使用。也可用文字回答或只练听力。': ['按下傳送後，這段英語錄音會交給騰訊雲作語音辨識。She-English 不保留原音，轉寫文字只供這次練習使用。你也可以輸入文字作答，或只練聽力。', 'When you tap Send, your English recording goes to Tencent Cloud for transcription. She-English doesn’t keep the recording. The transcript is used only for this exercise. You can also type your answer or just practice listening.'],
+  '浏览器的语音识别服务可能联网处理本次英文语音。小舍不保存录音或对话文字。也可选择输入英文。': ['瀏覽器的語音辨識服務可能會連線處理這段英語錄音。She-English 不保留錄音或對話文字。你也可以選擇輸入英文。', 'Your browser’s speech recognition service may process your English audio online. She-English doesn’t keep the recording or the conversation text. You can also type your answer in English.'],
+  '仅在 OpenAI 支持的地区使用。点击接通后，麦克风声音通过 WebRTC 传给 OpenAI。通话按时长计费，静音时仍会计费。切到其他标签页会挂断。': ['只限在 OpenAI 支援的地區使用。接通後，麥克風收錄的聲音會透過 WebRTC 傳送給 OpenAI。通話按時間收費，靜音期間仍會計費。切換到其他分頁會結束通話。', 'Available in regions supported by OpenAI. When you connect, microphone audio is sent to OpenAI over WebRTC. Calls are billed by duration, including time spent muted. Switching tabs ends the call.'],
+  '小舍不保存通话录音和字幕，只在答完小测后记录学习结果。': ['She-English 不保留通話錄音或字幕，只會在完成小測後記錄學習結果。', 'She-English doesn’t save call recordings or captions. It records your learning results after you finish the quiz.'],
+  '接通后，麦克风声音将发送给 OpenAI。API 按时长计费，每次最多 5 分钟。小舍不保存录音和对话原文。': ['接通後，麥克風收錄的聲音會傳送給 OpenAI。API 按通話時間收費，每次通話上限為 5 分鐘。She-English 不保留錄音或對話原文。', 'When you connect, microphone audio is sent to OpenAI. API charges are based on call duration. Each call lasts up to 5 minutes. She-English doesn’t keep the recording or the conversation transcript.'],
+  '已挂断，麦克风已关闭。': ['通話已結束，麥克風已關閉。', 'Call ended. Your microphone is off.']
+}
+
+modules["./message-locales"] = module.exports;
+})({exports:{}}, id => modules[id]);
+(function(module, require) {
+'use strict'
+
+// Course content and provider messages stay in their original language at rest.
+// Only UI fields go through these tables. Never translate a user's transcript,
+// a typed reply, the text used for voice authorization, or a scoring key.
+const lessons = require('./lesson-locales')
+const messages = require('./message-locales')
+
+const locales = ['zh-CN', 'zh-TW', 'en']
+const labels = {
+  '已开口 · 待确认': ['已開口 · 待確認', 'Spoke · not confirmed'],
+  '独立完成': ['獨立完成', 'Completed independently'],
+  '提示后完成': ['提示後完成', 'Completed with help'],
+  '文字对话': ['文字對話', 'Typed response'],
+  '只练听力': ['只練聽力', 'Listening only'],
+  '中文讲解': ['中文講解', 'Chinese explanation'],
+  '开头提示': ['開頭提示', 'Sentence starter'],
+  '重听': ['重聽', 'Replay'],
+  '慢速': ['慢速', 'Slow playback'],
+  '字幕': ['字幕', 'Captions'],
+  '未使用': ['未使用', 'None'],
+  '轮到你了': ['輪到你了', 'Your turn'],
+  '正在准备声音…': ['正在準備聲音…', 'Preparing audio…'],
+  '小舍正在说话': ['小舍正在說話', 'Xiaoshe is speaking'],
+  '正在听你说…': ['正在聽你說…', 'Listening…'],
+  '录音已结束，请发送或重录': ['錄音已結束，請傳送或重錄', 'Recording stopped. Send it or try again.'],
+  '正在听写…': ['正在轉寫…', 'Transcribing…'],
+  '本人录音': ['本人錄音', 'Original recording'],
+  'AI 合成': ['AI 合成', 'AI-generated voice'],
+  '录音已中断，可以重新说一次。': ['錄音中斷了，可以再說一次。', 'Recording was interrupted. Please try again.'],
+  '听力答对': ['聽力答對', 'Listening correct'],
+  '听力待复习': ['聽力待複習', 'Review listening'],
+  '（有辅助）': ['（有輔助）', ' (with help)'],
+  '家人授权合成音色': ['家人授權合成音色', 'Authorized family voice'],
+  '通用合成语音': ['通用合成語音', 'Standard voice'],
+  '字幕模式': ['字幕模式', 'Captions only'],
+  '尚未同步': ['尚未同步', 'Not synced yet'],
+  '这一步没有完成，请重试。': ['這一步沒有完成，請重試。', 'That step did not finish. Please try again.'],
+  '请先说一句或输入英文。': ['請先說一句或輸入英文。', 'Say something or type a reply in English.'],
+  '已说出关键信息': ['已說出關鍵資訊', 'You included the key details.'],
+  '可以再听听示范': ['可以再聽聽示範', 'Try listening to the example again.'],
+  '小舍没有听清，换个说法试试。': ['小舍沒有聽清楚，換個說法試試。', 'Xiaoshe did not catch that. Try saying it another way.'],
+  '使用麦克风': ['使用麥克風', 'Use your microphone?'],
+  '你主动追问，确认了关键信息。': ['你主動追問，確認了關鍵資訊。', 'You asked a follow-up question to confirm the key details.'],
+  '语音与记录': ['語音與紀錄', 'Voice and history'],
+  '练习结果保留 30 天，可随时清除。': ['練習結果保留 30 天，可隨時清除。', 'Results are kept for 30 days. You can delete them at any time.'],
+  '只有开启同步才上传学习进度。关闭同步后已保存的云端记录仍按原期限清理。': ['啟用同步才會上傳進度。關閉後，已上傳的紀錄仍會在原期限屆滿時清除。', 'Progress is uploaded only when sync is on. Turning it off keeps existing cloud records until they expire.'],
+  '本网页的进度仅保存在当前浏览器。': ['網頁版的進度只儲存在目前的瀏覽器。', 'Web progress is saved in this browser only.'],
+  '进度只保存在这台设备上。': ['進度只留在這部裝置上。', 'Progress is stored on this device only.'],
+  '下次使用麦克风前会再次询问。': ['下次使用麥克風前會再次詢問。', 'We’ll ask again before using your microphone.'],
+  '清除练习记录？': ['清除練習紀錄？', 'Clear practice history?'],
+  '清除本机及已关联的云端进度。练习计划会重新开始。': ['清除本機與已連結的雲端進度。練習計劃會重新開始。', 'This will delete local and linked cloud progress and restart your plan.'],
+  '清除这个浏览器的学习进度，练习计划会重新开始。': ['清除這個瀏覽器的學習進度，練習計劃會重新開始。', 'This will delete progress from this browser and restart your plan.'],
+  '清除这台设备的学习进度，练习计划会重新开始。': ['清除這部裝置的學習進度，練習計劃會重新開始。', 'This will delete progress from this device and restart your plan.'],
+  '同步练习进度？': ['同步練習進度？', 'Sync practice history?'],
+  '用当前微信账号同步近 30 天的练习日期、场景、耗时、听说结果和提示使用情况。换设备可恢复记录。': ['以目前的微信帳號同步近 30 天的練習日期、情境、時長、聽說結果及提示使用情況。換裝置後可恢復紀錄。', 'Use this WeChat account to sync the past 30 days of dates, topics, time spent, listening and speaking results, and hints used. You can restore them on another device.'],
+  '已挂断，麦克风已关闭。': ['已掛斷，麥克風已關閉。', 'Call ended. Your microphone is off.']
+}
+const translations = Object.assign(Object.create(null), lessons, messages, labels)
+
+function translate(text, locale) {
+  if (!text || locale === 'zh-CN' || !locales.includes(locale)) return text
+  const index = locale === 'zh-TW' ? 0 : 1
+  const pair = translations[text]
+  if (pair) return pair[index]
+  const prefix = '本机记录已清除，云端删除待重试。'
+  if (text.startsWith(prefix) && text.length > prefix.length) {
+    return translate(prefix, locale) + (index ? ' ' : '') + translate(text.slice(prefix.length), locale)
+  }
+  return text
+}
+
+function weeklyText({dates, count, topics, listening, speaking}, locale) {
+  if (locale === 'en') {
+    if (!count) return 'Ready to practice English with Xiaoshe this week.'
+    const days = dates + (dates === 1 ? ' day' : ' days')
+    const sessions = count + (count === 1 ? ' session' : ' sessions')
+    const list = topics.map(t => translate(t, locale)).join(' · ')
+    return 'This week I practiced on ' + days + ' and completed ' + sessions +
+      '. Topics I practiced — ' + list + '. I answered ' + listening +
+      (listening === 1 ? ' listening question' : ' listening questions') +
+      ' and completed ' + speaking + (speaking === 1 ? ' speaking task' : ' speaking tasks') + ' without help.'
+  }
+  if (locale === 'zh-TW') {
+    if (!count) return '這週我準備和小舍一起練英語。'
+    return '這週我和小舍練了 ' + dates + ' 天，完成 ' + count + ' 次練習。練過' +
+      topics.map(t => translate(t, locale)).join('、') + '。聽力小測有 ' + listening +
+      ' 次獨立答對，口語任務有 ' + speaking + ' 次獨立完成。'
+  }
+  if (!count) return '这周我准备和小舍一起练英语。'
+  return '这周我和小舍练了' + dates + '天，完成' + count + '次练习。练过' + topics.join('、') +
+    '。听力小测有' + listening + '次独立答对，口语任务有' + speaking + '次独立完成。'
+}
+
+// Translate changed fields only. Rebuilding a full history on every audio
+// callback would also make WeChat redraw hundreds of unchanged rows.
+function localizeFields(data, locale) {
+  if (locale === 'zh-CN') return data
+  const t = value => translate(value, locale)
+  const fields = (obj, keys) => {
+    const result = { ...obj }
+    for (const key of keys) if (typeof obj[key] === 'string') result[key] = t(obj[key])
+    return result
+  }
+  const localized = fields(data, ['error','cloudMessage','audioLabel','voiceLabel'])
+  if (data.scenes) localized.scenes = data.scenes.map(s => fields(s,['title','description']))
+  if (data.today) localized.today = fields(data.today,['title','sceneTitle','reviewTitle'])
+  if (data.planLessons) localized.planLessons = data.planLessons.map(d => fields(d,['title']))
+  if (data.status) localized.status = fields(data.status,['last'])
+  if (data.rows) localized.rows = data.rows.map(row => fields(row,['title','sceneTitle','speakingLabel']))
+  if (data.course) {
+    const c = data.course
+    localized.course = {
+      ...fields(c,['title','goal','tip']),
+      opening: fields(c.opening,['zh']),
+      quiz: { ...fields(c.quiz,['zh','explanation']), choices: c.quiz.choices.map(t) }
+    }
+  }
+  if (data.step) localized.step = fields(data.step,['zh'])
+  if (data.result) {
+    localized.result = fields(data.result,['choice','answer','speakingLabel','feedback'])
+    localized.result.assistance = data.result.assistance.split('、').map(t).join(locale === 'en' ? ', ' : '、')
+  }
+  return localized
+}
+
+module.exports = { locales, translate, localizeFields, weeklyText }
+
+modules["./i18n"] = module.exports;
+})({exports:{}}, id => modules[id]);
 (function(module, require) {
 // All scene material is authored locally. A lesson and its steps can travel as JSON.
 'use strict';
@@ -622,6 +1215,7 @@ modules["./lessons"] = module.exports;
 (function(module, require) {
 'use strict';
 
+const { weeklyText } = require('./i18n');
 const STORAGE_KEY = 'xiaoshe-progress-v1';
 const DAY = 86400000;
 const SCENES = ['call', 'coffee', 'station'];
@@ -746,15 +1340,13 @@ function createProgress({ read, write, cloud, now = Date.now }) {
     const monday = date - (new Date(time).getDay() + 6) % 7;
     return records().filter(row => localDay(row.at) >= monday && localDay(row.at) <= date);
   }
-  function summary() {
+  function summary(locale = 'zh-CN') {
     const week = weekRows();
-    if (!week.length) return '这周我准备和小舍一起练英语。';
-    const topics = Array.from(new Set(week.map(row => NAMES[row.scene]))).join('、');
+    const topics = Array.from(new Set(week.map(row => NAMES[row.scene])));
     const dates = new Set(week.map(row => localDay(row.at))).size;
     const listening = week.filter(row => row.listening && !row.quizHelp).length;
     const speaking = week.filter(row => row.speaking === 'solo').length;
-    return '这周我和小舍练了' + dates + '天，完成' + week.length + '次练习。' +
-      '练过' + topics + '。听力小测有' + listening + '次独立答对，口语任务有' + speaking + '次独立完成。';
+    return weeklyText({ dates, count: week.length, topics, listening, speaking }, locale);
   }
 
   function enqueue(work) {
@@ -880,6 +1472,8 @@ const { scenes, lesson, respond } = require('./lessons')
 const { createProgress } = require('./progress')
 const { greeting, closing } = require('./greetings')
 
+const { locales, translate, localizeFields } = require('./i18n')
+
 const labels = { partial: '已开口 · 待确认', solo: '独立完成', help: '提示后完成', text: '文字对话', skip: '只练听力' }
 const aids = { zh: '中文讲解', hint: '开头提示', repeat: '重听', slow: '慢速', subtitle: '字幕' }
 const sounds = {
@@ -889,8 +1483,12 @@ const sounds = {
 const sceneTitle = id => scenes.find(scene => scene.id === id).title
 const dayList = Array.from({ length: 7 }, (_, i) => i + 1)
 const pad = n => String(n).padStart(2, '0')
-function stamp(ms) {
+function stamp(ms, locale) {
   const date = new Date(ms)
+  if (locale === 'en') {
+    const month = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][date.getMonth()]
+    return month + ' ' + date.getDate() + ', ' + pad(date.getHours()) + ':' + pad(date.getMinutes())
+  }
   return (date.getMonth() + 1) + '月' + date.getDate() + '日 ' + pad(date.getHours()) + ':' + pad(date.getMinutes())
 }
 
@@ -901,6 +1499,7 @@ function createStudy(io) {
   const capabilities = io.capabilities
   const live = io.live
   const view = {
+    locale: locales.includes(settings.locale) ? settings.locale : 'zh-CN',
     page: 'home', scenes, planScene: 'call', filter: 'all', period: 'all', error: '', draft: '',
     guided: settings.guided !== false, large: Boolean(settings.large),
     consented: Boolean(settings.consented), canFamily: Boolean(capabilities.family),
@@ -909,6 +1508,9 @@ function createStudy(io) {
     canSpeak: Boolean(capabilities.asr), syncing: false, audioState: 'idle',
     recording: false, playing: false, busy: false, audioLabel: sounds.idle
   }
+  const display = {}
+  const t = text => translate(text, view.locale)
+  const confirm = (title, content) => io.confirm(t(title), t(content))
   let session
   let alive = true
   let token = 0
@@ -925,18 +1527,20 @@ function createStudy(io) {
     onInterrupt(message) { update({ error: message || '录音已中断，可以重新说一次。' }) }
   })
 
-  function update(changes) {
+  function update(changes, full = false) {
     if (!alive) return
     Object.assign(view, changes)
-    io.render(view, changes)
+    const patch = localizeFields(full || !display.locale ? view : changes, view.locale)
+    Object.assign(display, patch)
+    io.render(display, patch)
   }
 
   function preferences() {
-    const { guided, large, consented, family } = view
-    io.write('preferences', { guided, large, consented, family })
+    const { guided, large, consented, family, locale } = view
+    io.write('preferences', { guided, large, consented, family, locale })
   }
 
-  function refresh() {
+  function refresh(full = false) {
     const records = progress.records()
     const today = progress.today()
     const complete = (id, day) => records.some(r => r.scene === id && r.day === day)
@@ -948,23 +1552,25 @@ function createStudy(io) {
     const rows = records.filter(r => view.filter === 'all' || r.scene === view.filter)
       .filter(r => view.period === 'all' || r.at >= startOfPeriod.getTime())
       .map(r => ({
-        id: r.id, date: stamp(r.at), sceneTitle: sceneTitle(r.scene),
+        id: r.id, date: stamp(r.at, view.locale), sceneTitle: sceneTitle(r.scene),
         title: lesson(r.scene, r.day, r.attempt, r.guided).title,
         speakingLabel: labels[r.speaking],
-        listeningLabel: (r.listening ? '听力答对' : '听力待复习') + (r.quizHelp ? '（有辅助）' : ''),
-        duration: Math.floor(r.seconds / 60) + '分' + pad(r.seconds % 60) + '秒'
+        listeningLabel: t(r.listening ? '听力答对' : '听力待复习') + (r.quizHelp ? t('（有辅助）') : ''),
+        duration: view.locale === 'en'
+          ? Math.floor(r.seconds / 60) + 'm ' + pad(r.seconds % 60) + 's'
+          : Math.floor(r.seconds / 60) + '分' + pad(r.seconds % 60) + '秒'
       }))
     update({
       canPlay: Boolean(capabilities.tts || view.family),
       voiceLabel: view.family ? '家人授权合成音色' : capabilities.tts ? '通用合成语音' : '字幕模式',
-      weekCount: progress.weekCount(), summary: progress.summary(), rows,
+      weekCount: progress.weekCount(), summary: progress.summary(view.locale), rows,
       today: { ...today, sceneTitle: sceneTitle(today.scene),
         title: lesson(today.scene, today.day, today.attempt, view.guided).title,
         reviewTitle: today.reviewDay ? lesson(today.scene, today.reviewDay, 0, true).title : '' },
       days: dayList.map(day => ({ day, done: complete(today.scene, day), current: day === today.day })),
       planLessons: dayList.map(day => ({ day, title: lesson(planScene, day, 0, true).title, done: complete(planScene, day) })),
-      status: { ...status, last: status.lastSync ? stamp(status.lastSync) : '尚未同步' }
-    })
+      status: { ...status, last: status.lastSync ? stamp(status.lastSync, view.locale) : '尚未同步' }
+    }, full)
   }
 
   function notice(error) {
@@ -1052,7 +1658,7 @@ function createStudy(io) {
     if (view.page === 'review') {
       const retry = respond(view.course, view.course.opening, answer)
       const matched = retry.state.phase === 'confirm' || retry.done
-      update({ retryText: answer + (matched ? '  ·  已说出关键信息' : '  ·  可以再听听示范') })
+      update({ retryText: answer + '  ·  ' + t(matched ? '已说出关键信息' : '可以再听听示范') })
       return
     }
     if (view.page !== 'practice' || view.step.done) return
@@ -1075,7 +1681,7 @@ function createStudy(io) {
     stop()
     const current = token
     if (!view.consented) {
-      const yes = await io.confirm('使用麦克风', io.consent)
+      const yes = await confirm('使用麦克风', io.consent)
       if (!yes || current !== token || !alive) return
       update({ consented: true })
       preferences()
@@ -1160,6 +1766,12 @@ function createStudy(io) {
       if (r) return start(r.scene, r.day, false, r.attempt + 1)
     },
     restart: () => start(view.course.scene, view.course.day, false, view.course.attempt + 1),
+    language(value) {
+      if (!locales.includes(value) || value === view.locale) return
+      view.locale = value
+      refresh(true)
+      preferences()
+    },
     guided() { update({ guided: !view.guided }); preferences() },
     large() { update({ large: !view.large }); preferences() },
     family() {
@@ -1182,19 +1794,24 @@ function createStudy(io) {
     answer: index => finish(Number(index)),
     model: () => play([line(view.course.model, 'en', true)]),
     copyId: () => io.copy(capabilities.openid),
-    share: () => io.copy(progress.summary()),
-    privacy: () => io.alert('语音与记录', io.consent + ' 练习结果保留 30 天，可随时清除。' + (io.cloud ? '只有开启同步才上传学习进度。关闭同步后已保存的云端记录仍按原期限清理。' : '本网页的进度仅保存在当前浏览器。')),
+    share: () => io.copy(progress.summary(view.locale)),
+    privacy() {
+      const details = io.cloud ? '只有开启同步才上传学习进度。关闭同步后已保存的云端记录仍按原期限清理。'
+        : live ? '本网页的进度仅保存在当前浏览器。' : '进度只保存在这台设备上。'
+      return io.alert(t('语音与记录'), [io.consent, '练习结果保留 30 天，可随时清除。', details].map(t).join(' '))
+    },
     feedback: () => io.feedback(),
     revoke() { stop(); update({ consented: false, error: '下次使用麦克风前会再次询问。' }); preferences() },
     async clear() {
       if (view.syncing) return
-      const yes = await io.confirm('清除练习记录？', io.cloud ? '清除本机及已关联的云端进度。练习计划会重新开始。' : '清除这个浏览器的学习进度，练习计划会重新开始。')
+      const yes = await confirm('清除练习记录？', io.cloud ? '清除本机及已关联的云端进度。练习计划会重新开始。'
+        : live ? '清除这个浏览器的学习进度，练习计划会重新开始。' : '清除这台设备的学习进度，练习计划会重新开始。')
       if (yes) await synchronize(() => progress.clear())
     },
     async syncToggle() {
       if (!io.cloud || view.syncing) return
       const enabled = view.status.enabled
-      if (!enabled && !await io.confirm('同步练习进度？', '用当前微信账号同步近 30 天的练习日期、场景、耗时、听说结果和提示使用情况。换设备可恢复记录。')) return
+      if (!enabled && !await confirm('同步练习进度？', '用当前微信账号同步近 30 天的练习日期、场景、耗时、听说结果和提示使用情况。换设备可恢复记录。')) return
       await synchronize(() => progress.setSync(!enabled))
     },
     syncNow: () => synchronize()
@@ -1216,7 +1833,8 @@ function createStudy(io) {
   resume()
   return {
     act, resume, stop, get state() { return view },
-    input(value) { view.draft = value },
+    localized() { return display },
+    input(value) { view.draft = value; display.draft = value },
     dispose() { alive = false; token++; if (live) live.reset(); audio.dispose() }
   }
 }
@@ -1382,9 +2000,9 @@ module.exports = { evaluateLive };
 modules["./live-result"] = module.exports;
 })({exports:{}}, id => modules[id]);
 window.createStudy = modules["./study"].createStudy;
+window.sheTranslate = modules["./i18n"].translate;
 window.evaluateLive = modules["./live-result"].evaluateLive;})();
-</script>
-<script>
+(() => {
 /* Browser demonstration using the device's speech voices and recognition service. */
 (() => {
   "use strict";
@@ -1643,8 +2261,8 @@ window.evaluateLive = modules["./live-result"].evaluateLive;})();
   };
 })();
 
-</script>
-<script>
+})();
+(() => {
 /* GPT-Live carries audio on WebRTC tracks and JSON control events on oai-events. */
 (() => {
   "use strict";
@@ -1865,8 +2483,8 @@ window.evaluateLive = modules["./live-result"].evaluateLive;})();
   };
 })();
 
-</script>
-<script>
+})();
+(() => {
 'use strict'
 
 // A room belongs to exactly one lesson. Keep speech and transcripts in memory only.
@@ -2010,8 +2628,143 @@ function createLiveRoom({ createAudio, evaluate, change, captions, tick, configu
 if (typeof window !== 'undefined') window.createLiveRoom = createLiveRoom
 if (typeof module !== 'undefined') module.exports = { createLiveRoom }
 
-</script>
-<script>
+})();
+(() => {
+/* Interface copy. Lesson content and progress summaries are localized by createStudy. */
+(() => {
+  'use strict'
+  const phrases = {
+    home: ['今日练习', '今日練習', 'Today'],
+    plan: ['学习计划', '學習計劃', 'Study plan'],
+    history: ['我的记录', '我的紀錄', 'History'],
+    settings: ['设置', '設定', 'Settings'],
+    language: ['界面语言', '介面語言', 'Interface language'],
+    navigation: ['主要导航', '主要導覽', 'Main navigation'],
+    exit: ['退出练习', '離開練習', 'Leave practice'],
+    difficulty: ['练习难度', '練習難度', 'Practice difficulty'],
+    guided: ['有引导', '有引導', 'Guided'],
+    independent: ['少提示', '少提示', 'Fewer hints'],
+    meridian: ['Meridian · 男声', 'Meridian · 男聲', 'Meridian · Male voice'],
+    gleam: ['Gleam · 女声', 'Gleam · 女聲', 'Gleam · Female voice'],
+    custom: ['本人授权音色', '本人授權音色', 'Authorized custom voice'],
+    device: ['设备朗读', '裝置朗讀', 'Device voice'],
+    enableLive: ['如何启用 GPT-Live 1.1', '如何啟用 GPT-Live 1.1', 'Set up GPT-Live 1.1'],
+    chooseVoice: ['语音选择', '語音選擇', 'Choose a voice'],
+    liveSettings: ['GPT-Live 1.1 · 实时语音', 'GPT-Live 1.1 · 即時語音', 'GPT-Live 1.1 · Live voice'],
+    liveSetup: ['在项目根目录双击 Start_Xiaoshe_Live.command，在终端输入 OpenAI 项目密钥，再打开启动器提供的本机网页。', '在專案根目錄按兩下 Start_Xiaoshe_Live.command，在終端機輸入 OpenAI 專案金鑰，再開啟啟動器提供的本機網頁。', 'Double-click Start_Xiaoshe_Live.command in the project folder, enter your OpenAI project key in Terminal, then open the local page provided by the launcher.'],
+    livePrivacy: ['仅在 OpenAI 支持的地区使用。接通后，麦克风声音通过 WebRTC 传给 OpenAI。通话按时长计费，静音时仍会计费。切到其他标签页会挂断。', '僅在 OpenAI 支援的地區使用。接通後，麥克風聲音會透過 WebRTC 傳給 OpenAI。通話按時長計費，靜音期間也會計費。切換分頁會掛斷。', 'Live calls are available in regions supported by OpenAI. Microphone audio goes to OpenAI over WebRTC. Call time is billed, including time spent muted. Switching tabs ends the call.'],
+    liveRecords: ['She-English 不保存通话录音或字幕。完成听力小测后才记录练习结果。', 'She-English 不保存通話錄音或字幕。完成聽力小測後才記錄練習結果。', 'She-English saves your practice result after the quiz. Call recordings and captions are not saved by the app.'],
+    liveConsent: ['接通后，麦克风声音将发送给 OpenAI。API 按时长计费，每次最多 5 分钟。She-English 不保存录音或对话原文。', '接通後，麥克風聲音會傳送給 OpenAI。API 按時長計費，每次最多 5 分鐘。She-English 不保存錄音或對話原文。', 'Connecting sends your microphone audio to OpenAI. The API bills by time, up to 5 minutes per call. She-English does not save audio or transcripts.'],
+    persona: ['小舍', '小舍', 'Xiaoshe'],
+    youSaid: ['你说', '你說', 'You said'],
+    waitingUser: ['等你开口…', '等你開口…', 'Waiting for you to speak…'],
+    waitingXiaoshe: ['等小舍说话…', '等小舍說話…', 'Waiting for Xiaoshe…'],
+    muted: ['麦克风已静音', '麥克風已靜音', 'Microphone muted'],
+    connected: ['已接通，直接说就好', '已接通，可以開始說了', 'Connected. You can start speaking.'],
+    connecting: ['正在接通小舍…', '正在接通小舍…', 'Connecting to Xiaoshe…'],
+    ended: ['通话已结束', '通話已結束', 'Call ended'],
+    talk: ['和小舍聊一聊', '和小舍聊一聊', 'Talk to Xiaoshe'],
+    interruptHint: ['可以随时插话，也可以说「慢一点」。', '可以隨時插話，也可以說「慢一點」。', 'Jump in anytime, or say “a little slower.”'],
+    allowMic: ['请允许浏览器使用麦克风。', '請允許瀏覽器使用麥克風。', 'Allow your browser to use the microphone.'],
+    liveTask: ['像打电话一样，用英语完成今天的任务。', '像打電話一樣，用英語完成今天的任務。', 'Use English to finish today’s task in a voice call.'],
+    listenAgain: ['再听一次', '再聽一次', 'Listen again'],
+    slower: ['慢一点', '慢一點', 'Slower'],
+    explainChinese: ['用中文讲讲', '用中文講解', 'Explain in Mandarin'],
+    showCaptions: ['看字幕', '看字幕', 'Show captions'],
+    hideCaptions: ['收起字幕', '收起字幕', 'Hide captions'],
+    model: ['听示范', '聽示範', 'Hear an example'],
+    unmute: ['继续说话', '繼續說話', 'Unmute'],
+    mute: ['静音', '靜音', 'Mute'],
+    hangup: ['挂断', '掛斷', 'End call'],
+    cancelConnection: ['取消连接', '取消連線', 'Cancel connection'],
+    reconnect: ['重新接通', '重新接通', 'Reconnect'],
+    connect: ['接通小舍', '接通小舍', 'Call Xiaoshe'],
+    enterQuiz: ['进入听力小测', '進入聽力小測', 'Start listening quiz'],
+    readQuiz: ['使用字幕完成小测', '使用字幕完成小測', 'Take the quiz with captions'],
+    switchDevice: ['改用设备朗读或文字练习', '改用裝置朗讀或文字練習', 'Use device audio or text instead'],
+    quiz: ['听力小测', '聽力小測', 'Listening quiz'],
+    listenMessage: ['听一段新留言', '聽一段新留言', 'Listen to a new message'],
+    quizHangup: ['听一段新留言，选好答案后自动挂断。', '聽一段新留言，選好答案後會自動掛斷。', 'Listen to the new message. The call ends when you choose an answer.'],
+    replay: ['重听', '重聽', 'Replay'],
+    showText: ['看原句', '看原句', 'Show transcript'],
+    hideText: ['收起原句', '收起原句', 'Hide transcript'],
+    quizEnded: ['通话已结束，请阅读原句后作答。本题会标记为使用辅助。', '通話已結束，請閱讀原句後作答。本題會標記為使用輔助。', 'The call has ended. Read the transcript to answer. This quiz will be marked as assisted.'],
+    hangupRead: ['挂断并改看原句', '掛斷並改看原句', 'End call and read the transcript'],
+    weekCount: ['本周练习次数：{count}', '本週練習次數：{count}', 'Sessions this week: {count}'],
+    todayDone: ['今天练得不错！', '今天練得不錯！', 'Nice work today!'],
+    homeTitle: ['今天，开口说几句吧', '今天，開口說幾句吧', 'Ready for a little English?'],
+    lessonNumber: ['第 {day} 节', '第 {day} 節', 'Lesson {day}'],
+    completed: ['已完成', '已完成', 'completed'],
+    timeHint: ['约 5 分钟 · 听一段，聊几句', '約 5 分鐘 · 聽一段，聊幾句', 'About 5 minutes · Listen and speak'],
+    practiceAgain: ['再练一次', '再練一次', 'Practice again'],
+    startToday: ['开始今天的练习', '開始今天的練習', 'Start today’s practice'],
+    progress: ['七节进度', '七節進度', '7-lesson progress'],
+    seePlan: ['查看计划', '查看計劃', 'View plan'],
+    suggestedReview: ['推荐复习', '推薦複習', 'Suggested review'],
+    moreScenes: ['换个场景练习', '換個情境練習', 'Try another scene'],
+    all: ['全部', '全部', 'All'],
+    planNote: ['每天一节，休息后从上次继续。也可以任选一节加练。', '每天一節，休息後可接著上次的進度，也可以任選一節加練。', 'Try one lesson a day. Pick up where you left off, or choose any lesson for extra practice.'],
+    retry: ['再练', '再練', 'Repeat'],
+    todayPick: ['今日推荐', '今日推薦', 'Today’s pick'],
+    practice: ['练习', '練習', 'Practice'],
+    copyReport: ['复制周报', '複製週報', 'Copy weekly summary'],
+    month: ['近 30 天', '近 30 天', 'Last 30 days'],
+    week: ['本周', '本週', 'This week'],
+    today: ['今天', '今天', 'Today'],
+    noHistory: ['没有符合条件的记录。可以切换筛选条件，或完成一次练习。', '沒有符合條件的紀錄。可以切換篩選條件，或完成一次練習。', 'No sessions match these filters. Try another filter or complete a practice session.'],
+    goPractice: ['去练习', '去練習', 'Go to practice'],
+    localHistory: ['当前浏览器保存最近 30 天的练习结果。', '目前的瀏覽器會保存最近 30 天的練習結果。', 'This browser keeps practice results for 30 days.'],
+    largeText: ['放大文字', '放大文字', 'Larger text'],
+    enabled: ['已开启', '已開啟', 'On'],
+    enable: ['开启', '開啟', 'Turn on'],
+    voice: ['小舍的声音', '小舍的聲音', 'Xiaoshe’s voice'],
+    storage: ['进度存储', '進度儲存', 'Progress storage'],
+    storageValue: ['浏览器本机 · 30 天', '目前的瀏覽器 · 30 天', 'This browser · 30 days'],
+    privacy: ['语音和隐私说明', '語音和隱私說明', 'Voice and privacy'],
+    revoke: ['下次使用麦克风前重新询问', '下次使用麥克風前重新詢問', 'Ask again before the next recording'],
+    feedback: ['反馈问题', '回報問題', 'Report a problem'],
+    clear: ['清除练习记录', '清除練習紀錄', 'Clear practice history'],
+    syncInfo: ['微信小程序连接云服务后，可开启跨设备同步和家庭音色。', '微信小程式連接雲端服務後，可開啟跨裝置同步與家庭音色。', 'The WeChat Mini Program supports cross-device sync and a family voice when connected to its cloud service.'],
+    playbackDone: ['播放结束', '播放結束', 'Playback finished'],
+    stopPlayback: ['停止播放', '停止播放', 'Stop playback'],
+    typeEnglish: ['输入英文', '輸入英文', 'Type in English'],
+    replyPlaceholder: ['输入你的英文回答', '輸入你的英文回答', 'Type your answer in English'],
+    send: ['发送', '傳送', 'Send'],
+    recognizing: ['识别中…', '辨識中…', 'Transcribing…'],
+    sendRecording: ['发送录音', '傳送錄音', 'Send recording'],
+    sayAgain: ['再说一次', '再說一次', 'Say it again'],
+    tapToSpeak: ['点一下说话', '點一下說話', 'Tap to speak'],
+    cancel: ['取消', '取消', 'Cancel'],
+    useVoice: ['改用语音', '改用語音', 'Use voice'],
+    conversation: ['对话练习', '對話練習', 'Conversation practice'],
+    hideHint: ['收起提示', '收起提示', 'Hide hint'],
+    giveHint: ['给我一个开头', '給我一個開頭', 'Give me a sentence starter'],
+    skipSpeaking: ['跳过对话，只练听力', '略過對話，只練聽力', 'Skip to listening practice'],
+    review: ['练习回顾', '練習回顧', 'Practice review'],
+    correct: ['听对了！', '聽對了！', 'You heard that right!'],
+    tryAgain: ['再听一次，抓住关键词', '再聽一次，留意關鍵詞', 'Listen again for the key detail'],
+    assisted: ['有辅助', '有輔助', 'Assisted'],
+    replayMessage: ['重听留言', '重聽留言', 'Replay message'],
+    correctAnswer: ['选对了 {answer}。', '選對了 {answer}。', 'You chose {answer}. That’s right.'],
+    incorrectAnswer: ['你选了 {choice}，答案是 {answer}。', '你選了 {choice}，答案是 {answer}。', 'You chose {choice}. The answer is {answer}.'],
+    speaking: ['口语', '口語', 'Speaking'],
+    assistance: ['对话辅助', '對話輔助', 'Conversation aids'],
+    liveEstimate: ['实时通话已挂断。口语结果由本机根据语音转写估计。', '即時通話已掛斷。口語結果由本機根據語音轉寫估計。', 'The live call has ended. Your device estimates your speaking result from the transcript.'],
+    newTask: ['换一道再练', '換一道再練', 'Try another task'],
+    finish: ['完成练习', '完成練習', 'Finish practice'],
+    footer: ['小舍是 AI 练习伙伴', '小舍是 AI 練習夥伴', 'Xiaoshe is your AI practice partner'],
+    liveSpeech: ['GPT-Live 1.1 合成语音', 'GPT-Live 1.1 合成語音', 'GPT-Live 1.1 synthetic voice'],
+    deviceSpeech: ['设备合成语音', '裝置合成語音', 'Device-generated speech'],
+    copied: ['周报已复制，你可以自己选择分享给谁。', '週報已複製，你可以自行選擇分享給誰。', 'Weekly summary copied. You choose who to share it with.'],
+    copyPrompt: ['复制本周摘要', '複製本週摘要', 'Copy this week’s summary']
+  }
+  window.sheLabels = Object.fromEntries(['zh-CN','zh-TW','en'].map((locale, i) => [
+    locale, Object.fromEntries(Object.entries(phrases).map(([key, translations]) => [key, translations[i]]))
+  ]))
+})()
+
+})();
+(() => {
 'use strict'
 
 const app = document.querySelector('#app')
@@ -2042,7 +2795,6 @@ function icon(name) {
 function button(action, label, style = 'soft', value = '', disabled = false) {
   return `<button class="${style}" data-action="${action}" data-value="${escapeHtml(value)}" ${disabled ? 'disabled' : ''}>${label}</button>`
 }
-const nav = [['home', '今日练习'], ['plan', '学习计划'], ['history', '我的记录'], ['settings', '设置']]
 const landscape = `<div class="landscape" aria-hidden="true">
   <i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i>
   <i class="bird"></i><i class="bird b2"></i><i class="bird b3"></i>
@@ -2052,38 +2804,47 @@ const landscape = `<div class="landscape" aria-hidden="true">
   <i class="grass"></i><i class="grass g2"></i>
 </div>`
 
+const links = ['home','plan','history','settings']
+let locale = 'zh-CN'
+function msg(key, fields) {
+  const template = window.sheLabels[locale][key]
+  if (!fields) return template
+  return template.replace(/\{(\w+)\}/g, (_, name) => String(fields[name]))
+}
+function languagePicker() {
+  return `<label class="language-picker">${icon('translate')}<select data-language aria-label="${msg('language')}">
+    ${[['zh-CN','简体中文'],['zh-TW','繁體中文'],['en','English']].map(([id, text]) =>
+      `<option value="${id}" lang="${id}" ${id === locale ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`
+}
 function header(v) {
   const inLesson = ['practice','quiz','review'].includes(v.page)
   return `<header><div class="wrap mast">
-    ${button('home', '<span class="logo">' + icon('home') + '</span>小舍陪你练英语', 'brand')}
-    ${inLesson ? button('home', '退出练习', 'soft') : `<nav>${nav.map(([id,label]) =>
-      button(id, icon(id) + label, 'nav ' + (id === v.page ? 'selected' : ''))).join('')}</nav>`}
-  </div></header>`
+    ${button('home', '<span class="logo">' + icon('home') + '</span>She-English', 'brand')}
+    ${inLesson ? button('home', msg('exit'), 'soft') : `<nav aria-label="${msg('navigation')}">${links.map(id =>
+      button(id, icon(id) + msg(id), 'nav ' + (id === v.page ? 'selected' : ''))).join('')}</nav>`}
+    ${v.page === 'home' ? languagePicker() : ''}
+    </div></header>`
 }
 function modes(v) {
-  return `<div class="modes" aria-label="练习难度">${[true,false].map((easy,i) =>
-    button('guided', ['有引导','少提示'][i], easy === v.guided ? 'on' : '', '', easy === v.guided)).join('')}</div>`
+  return `<div class="modes" role="group" aria-label="${msg('difficulty')}">${[true,false].map(easy =>
+    button('guided', msg(easy ? 'guided' : 'independent'), easy === v.guided ? 'on' : '', '', easy === v.guided)).join('')}</div>`
 }
-const voiceNames = { meridian: 'Meridian · 男声', gleam: 'Gleam · 女声', custom: '本人授权音色', device: '设备朗读' }
 function voicePicker(includeDevice = true) {
   const s = room.state
   const choices = includeDevice ? [...s.voices, 'device'] : s.voices
   const picked = s.enabled ? s.voice : 'device'
-  return `<div class="filters live-pick">${choices.map(id =>
-    button('voiceChoice',voiceNames[id],id === picked ? 'selected' : '',id)).join('')}</div>`
+  return `<div class="filters live-pick" role="group" aria-label="${msg('chooseVoice')}">${choices.map(id =>
+    button('voiceChoice', msg(id), id === picked ? 'selected' : '', id)).join('')}</div>`
 }
-
 function voiceBar() {
   const s = room.state
-  if (!s.configured) return `<div class="live-bar"><b>${icon('sound')} 设备朗读</b>${button('settings','如何启用 GPT-Live 1.1' + icon('next'),'link')}</div>`
-  return `<div class="live-bar"><b>${icon('sound')} ${s.enabled ? 'GPT-Live 1.1' : '语音选择'}</b>${voicePicker()}</div>`
+  if (!s.configured) return `<div class="live-bar"><b>${icon('sound')} ${msg('device')}</b>${button('settings',msg('enableLive') + icon('next'),'link')}</div>`
+  return `<div class="live-bar"><b>${icon('sound')} ${s.enabled ? 'GPT-Live 1.1' : msg('chooseVoice')}</b>${voicePicker()}</div>`
 }
-
 function liveSettings() {
-  return `<section class="panel live-settings"><h2>GPT-Live 1.1 · 实时语音</h2>
-    ${room.state.configured ? voicePicker() : '<p>在项目根目录双击 <b>Start_Xiaoshe_Live.command</b>，在终端输入 OpenAI 项目密钥。使用新打开的本机网页。</p>'}
-    <p class="muted">仅在 OpenAI 支持的地区使用。点击接通后，麦克风声音通过 WebRTC 传给 OpenAI。通话按时长计费，静音时仍会计费。切到其他标签页会挂断。</p>
-    <p class="muted">小舍不保存通话录音和字幕，只在答完小测后记录学习结果。</p></section>`
+  return `<section class="panel live-settings"><h2>${msg('liveSettings')}</h2>
+    ${room.state.configured ? voicePicker() : `<p>${msg('liveSetup')}</p>`}
+    <p class="muted">${msg('livePrivacy')}</p><p class="muted">${msg('liveRecords')}</p></section>`
 }
 function countdown(seconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0')
@@ -2092,7 +2853,7 @@ function liveClock() {
   return `<span class="remaining">${icon('clock')} <span id="live-clock">${countdown(room.state.seconds)}</span></span>`
 }
 function transcript(role) {
-  return escapeHtml(room.history(role) || (role === 'user' ? '等你开口…' : '等小舍说话…'))
+  return escapeHtml(room.history(role) || msg(role === 'user' ? 'waitingUser' : 'waitingXiaoshe'))
 }
 function livePractice(v) {
   const s = room.state
@@ -2100,109 +2861,110 @@ function livePractice(v) {
   const connecting = s.phase === 'connecting'
   const repeat = s.phase === 'closed'
   const canQuiz = talking || (repeat && room.history('user').length > 0)
-  return `<div class="exercise"><p class="kicker">小舍　/　GPT-Live 1.1 · ${voiceNames[s.voice]}</p>
-    <h1>${v.course.title}</h1><p>${v.course.goal}</p>
+  const banner = talking ? (s.muted ? 'muted' : 'connected') : connecting ? 'connecting' : repeat ? 'ended' : 'talk'
+  return `<div class="exercise"><p class="kicker">${msg('persona')} / GPT-Live 1.1 · ${msg(s.voice)}</p>
+    <h1>${escapeHtml(v.course.title)}</h1><p>${escapeHtml(v.course.goal)}</p>
     <section class="panel practice live-card">
     <div class="live-banner"><div class="wave ${talking && !s.muted ? 'animate' : ''}">${'<i></i>'.repeat(7)}</div>
-      <div><b>${talking ? s.muted ? '麦克风已静音' : '已接通，直接说就好' : connecting ? '正在接通小舍…' : repeat ? '通话已结束' : '和小舍聊一聊'}</b>
-      <small>${talking ? '可以随时插话，也可以说「慢一点」。' : connecting ? '请允许浏览器使用麦克风。' : '像打电话一样，用英语完成今天的任务。'}</small></div>
+      <div><b>${msg(banner)}</b><small>${msg(talking ? 'interruptHint' : connecting ? 'allowMic' : 'liveTask')}</small></div>
       ${talking ? liveClock() : ''}</div>
-    ${s.error ? '<p role="alert">'+escapeHtml(s.error)+'</p>' : ''}
+    ${s.error ? '<p role="alert">'+escapeHtml(window.sheTranslate(s.error, v.locale))+'</p>' : ''}
     ${talking ? `<div class="tools">
-      ${button('replay',icon('replay')+'再听一次') + button('slow',icon('slow')+'慢一点') +
-        button('translate',icon('translate')+'用中文讲讲') + button('subtitle',icon('subtitle')+(v.subtitle ? '收起字幕' : '看字幕'))}
+      ${button('replay',icon('replay')+msg('listenAgain')) + button('slow',icon('slow')+msg('slower')) +
+        button('translate',icon('translate')+msg('explainChinese')) + button('subtitle',icon('subtitle')+msg(v.subtitle ? 'hideCaptions' : 'showCaptions'))}
       </div>
-      ${v.subtitle ? `<div class="captions"><b>小舍</b><p id="live-assistant">${transcript('assistant')}</p><b>你说</b><p id="live-user">${transcript('user')}</p></div>` : ''}
-      <div class="prompt">${button('hint','听示范','link') + button('mute',icon('mic') + (s.muted ? '继续说话' : '静音'),'soft') + button('hangup','挂断','danger soft')}</div>` :
-      connecting ? button('hangup','取消连接','soft') : `${voicePicker(false)}
-      <p class="muted">接通后，麦克风声音将发送给 OpenAI。API 按时长计费，每次最多 5 分钟。小舍不保存录音和对话原文。</p>
-      ${button('connect',icon('mic') + (repeat ? '重新接通' : '接通小舍'),'primary')}`}
+      ${v.subtitle ? `<div class="captions"><b>${msg('persona')}</b><p id="live-assistant">${transcript('assistant')}</p><b>${msg('youSaid')}</b><p id="live-user">${transcript('user')}</p></div>` : ''}
+      <div class="prompt">${button('hint',msg('model'),'link') + button('mute',icon('mic')+msg(s.muted ? 'unmute' : 'mute'),'soft') + button('hangup',msg('hangup'),'danger soft')}</div>` :
+      connecting ? button('hangup',msg('cancelConnection'),'soft') : `${voicePicker(false)}
+      <p class="muted">${msg('liveConsent')}</p>
+      ${button('connect',icon('mic')+msg(repeat ? 'reconnect' : 'connect'),'primary')}`}
     </section>
-    ${canQuiz ? button('quiz', (talking ? '进入听力小测' : '使用字幕完成小测') + icon('next'),'primary') : ''}
-    ${!talking && !connecting ? button('deviceLesson','改用设备朗读或文字练习','link skip') : ''}
+    ${canQuiz ? button('quiz', msg(talking ? 'enterQuiz' : 'readQuiz') + icon('next'),'primary') : ''}
+    ${!talking && !connecting ? button('deviceLesson',msg('switchDevice'),'link skip') : ''}
     </div>`
 }
 function liveQuiz(v) {
   const s = room.state
   const active = s.phase === 'connected'
   const q = v.course.quiz
-  return `<div class="exercise"><p class="kicker">听力小测　/　GPT-Live 1.1</p>
-    <h1>${q.zh}</h1><div class="panel practice">
-    ${active ? `<div class="pair"><b>麦克风已静音</b>${liveClock()}</div>
-    <p class="muted">听一段新留言，选好答案后自动挂断。</p>
-    <div class="tools">${button('replay',icon('replay')+'重听') + button('slow',icon('slow')+'慢一点') +
-    button('subtitle',icon('subtitle')+(v.subtitle ? '收起原句' : '看原句'))}</div>` :
-    '<p class="muted">通话已结束，请阅读原句后作答。本题会标记为使用辅助。</p>'}
+  return `<div class="exercise"><p class="kicker">${msg('quiz')} / GPT-Live 1.1</p>
+    <h1>${escapeHtml(q.zh)}</h1><div class="panel practice">
+    ${active ? `<div class="pair"><b>${msg('muted')}</b>${liveClock()}</div>
+    <p class="muted">${msg('quizHangup')}</p>
+    <div class="tools">${button('replay',icon('replay')+msg('replay')) + button('slow',icon('slow')+msg('slower')) +
+    button('subtitle',icon('subtitle')+msg(v.subtitle ? 'hideText' : 'showText'))}</div>` :
+    `<p class="muted">${msg('quizEnded')}</p>`}
     ${v.subtitle || !active ? '<p class="english" lang="en">' + escapeHtml(q.en) + '</p>' : ''}
     <div class="choices">${q.choices.map((c,i)=>button('answer',escapeHtml(c),'answer',i)).join('')}</div></div>
-    ${active ? button('hangup','挂断并改看原句','link skip') : ''}</div>`
+    ${active ? button('hangup',msg('hangupRead'),'link skip') : ''}</div>`
 }
 
 function home(v) {
   const t = v.today
-  return `<section class="intro"><div><p class="kicker">本周已练习 ${v.weekCount} 次</p>
-    <h1>${t.complete ? '今天练得不错！' : '今天，开口说几句吧'}</h1></div>${modes(v)}</section>
+  return `<section class="intro"><div><p class="kicker">${msg('weekCount',{count:v.weekCount})}</p>
+    <h1>${msg(t.complete ? 'todayDone' : 'homeTitle')}</h1></div>${modes(v)}</section>
     ${voiceBar()}
     <section class="hero">${landscape}
-      <div class="copy"><div class="eyebrow">${icon(t.scene)} ${t.sceneTitle}　/　第 ${t.day} 节</div>
-      <h2>${t.title}</h2><p>${icon('clock')} 约 5 分钟　听一段，聊几句</p>
-      ${button('start',icon('play') + (t.complete ? '再练一次' : '开始今天的练习'),'primary')}</div>
+      <div class="copy"><div class="eyebrow">${icon(t.scene)} ${escapeHtml(t.sceneTitle)} / ${msg('lessonNumber',{day:t.day})}</div>
+      <h2>${escapeHtml(t.title)}</h2><p>${icon('clock')} ${msg('timeHint')}</p>
+      ${button('start',icon('play') + msg(t.complete ? 'practiceAgain' : 'startToday'),'primary')}</div>
     </section>
-    <div class="strip"><b>七节进度</b><div class="days">${v.days.map(d =>
-      `<span class="day ${d.done ? 'finished' : d.current ? 'current' : ''}" aria-label="第${d.day}节${d.done ? '已完成' : ''}">${d.done ? icon('check') : d.day}</span>`).join('')}</div>
-      ${button('plan', '查看计划' + icon('next'), 'link')}</div>
-    ${t.reviewDay ? button('reviewDue',icon('replay')+' 推荐复习　'+t.reviewTitle,'soft') : ''}
-    <section class="scene-section"><h2>换个场景练习</h2>
-      <div class="scenes">${v.scenes.map(s => button('scene', `<span class="symbol ${s.id}">${icon(s.id)}</span>${s.title}${icon('next')}`, 'scene', s.id)).join('')}</div></section>`
+    <div class="strip"><b>${msg('progress')}</b><div class="days">${v.days.map(d =>
+      `<span role="img" class="day ${d.done ? 'finished' : d.current ? 'current' : ''}" aria-label="${msg('lessonNumber',{day:d.day})}${d.done ? ' · ' + msg('completed') : ''}">${d.done ? icon('check') : d.day}</span>`).join('')}</div>
+      ${button('plan', msg('seePlan') + icon('next'), 'link')}</div>
+    ${t.reviewDay ? button('reviewDue',icon('replay')+msg('suggestedReview')+' · '+escapeHtml(t.reviewTitle),'soft') : ''}
+    <section class="scene-section"><h2>${msg('moreScenes')}</h2>
+      <div class="scenes">${v.scenes.map(s => button('scene', `<span class="symbol ${s.id}">${icon(s.id)}</span>${escapeHtml(s.title)}${icon('next')}`, 'scene', s.id)).join('')}</div></section>`
 }
 function filters(v, history) {
-  const options = history ? [{id:'all',title:'全部'}, ...v.scenes] : v.scenes
+  const options = history ? [{id:'all',title:msg('all')}, ...v.scenes] : v.scenes
   return `<div class="filters">${options.map(s =>
-    button(history ? 'filter' : 'scene',s.title,(history ? v.filter : v.planScene) === s.id ? 'selected' : '',s.id)).join('')}</div>`
+    button(history ? 'filter' : 'scene',escapeHtml(s.title),(history ? v.filter : v.planScene) === s.id ? 'selected' : '',s.id)).join('')}</div>`
 }
 function plan(v) {
-  return `<div class="intro"><h1>学习计划</h1>${modes(v)}</div>${filters(v,false)}
-    <p class="muted">每天一节，休息后从上次继续。也可以任选一节加练。</p>
+  return `<div class="intro"><h1>${msg('plan')}</h1>${modes(v)}</div>${filters(v,false)}
+    <p class="muted">${msg('planNote')}</p>
     <div class="panel rows">${v.planLessons.map(d => button('lesson',
-      `<span class="day ${d.done ? 'finished' : ''}">${d.done ? icon('check') : d.day}</span>${d.title}
-      <small>${d.done ? '再练' : v.today.scene === v.planScene && v.today.day === d.day ? '今日推荐' : '练习'}</small>${icon('next')}`,'row',d.day)).join('')}</div>`
+      `<span class="day ${d.done ? 'finished' : ''}">${d.done ? icon('check') : d.day}</span>${escapeHtml(d.title)}
+      <small>${msg(d.done ? 'retry' : v.today.scene === v.planScene && v.today.day === d.day ? 'todayPick' : 'practice')}</small>${icon('next')}`,'row',d.day)).join('')}</div>`
 }
 function historyView(v) {
-  return `<div class="intro"><h1>我的记录</h1>${button('share', '复制周报','soft')}</div>
+  return `<div class="intro"><h1>${msg('history')}</h1>${button('share', msg('copyReport'),'soft')}</div>
     <p class="summary">${escapeHtml(v.summary)}</p>${filters(v,true)}
-    <div class="filters">${[['all','近 30 天'],['week','本周'],['today','今天']].map(([id,label]) =>
-      button('period',label,v.period === id ? 'selected' : '',id)).join('')}</div>
+    <div class="filters">${[['all','month'],['week','week'],['today','today']].map(([id,key]) =>
+      button('period',msg(key),v.period === id ? 'selected' : '',id)).join('')}</div>
     ${v.rows.length ? `<div class="panel rows">${v.rows.map(row => button('retry',
-      `<span class="detail"><b>${row.title}</b><small>${row.date} · ${row.sceneTitle} · ${row.duration}</small></span>
-      <span class="detail scores">${row.speakingLabel}<small>${row.listeningLabel}</small></span>${icon('replay')}`,'row',row.id)).join('')}</div>` :
-    `<section class="panel empty">没有符合条件的记录。可以切换筛选条件，或完成一次练习。${button('home','去练习','link')}</section>`}
-    <p class="muted">当前浏览器保存最近 30 天的练习结果。</p>`
+      `<span class="detail"><b>${escapeHtml(row.title)}</b><small>${escapeHtml(row.date)} · ${escapeHtml(row.sceneTitle)} · ${escapeHtml(row.duration)}</small></span>
+      <span class="detail scores">${escapeHtml(row.speakingLabel)}<small>${escapeHtml(row.listeningLabel)}</small></span>${icon('replay')}`,'row',row.id)).join('')}</div>` :
+    `<section class="panel empty">${msg('noHistory')} ${button('home',msg('goPractice'),'link')}</section>`}
+    <p class="muted">${msg('localHistory')}</p>`
 }
 function settings(v) {
-  return `<h1>设置</h1>${liveSettings()}<div class="panel settings">
-    <div>练习难度 ${modes(v)}</div>
-    <div>放大文字 ${button('large',v.large ? '已开启' : '开启','soft')}</div>
-    <div>小舍的声音 <span>${room.state.enabled ? voiceNames[room.state.voice] : v.voiceLabel}</span></div>
-    <div>进度存储 <span>浏览器本机 · 30 天</span></div>
-    ${button('privacy','语音和隐私说明' + icon('next'),'row')}
-    ${v.consented ? button('revoke','下次使用麦克风前重新询问','row') : ''}
-    ${button('feedback','反馈问题'+icon('next'),'row')}
-    ${button('clear','清除练习记录','row danger')}</div>
-    <p class="muted">微信小程序连接云服务后，可开启跨设备同步和家庭音色。</p>`
+  return `<h1>${msg('settings')}</h1><div class="panel settings">
+    <div>${msg('language')} ${languagePicker()}</div>
+    <div>${msg('difficulty')} ${modes(v)}</div>
+    <div>${msg('largeText')} ${button('large',msg(v.large ? 'enabled' : 'enable'),'soft')}</div>
+    <div>${msg('voice')} <span>${room.state.enabled ? msg(room.state.voice) : escapeHtml(v.voiceLabel)}</span></div>
+    <div>${msg('storage')} <span>${msg('storageValue')}</span></div>
+    ${button('privacy',msg('privacy') + icon('next'),'row')}
+    ${v.consented ? button('revoke',msg('revoke'),'row') : ''}
+    ${button('feedback',msg('feedback')+icon('next'),'row')}
+    ${button('clear',msg('clear'),'row danger')}</div>
+    ${liveSettings()}<p class="muted">${msg('syncInfo')}</p>`
 }
 function player(v, quiz) {
   const line = quiz ? v.course.quiz : v.step
   const locked = v.recording || v.audioState === 'recognizing'
   return `<div class="player">
       <div class="voice"><div class="wave ${v.playing ? 'animate' : ''}">${'<i></i>'.repeat(7)}</div>
-      <div><b>小舍</b><small aria-live="polite">${v.audioState === 'idle' && (quiz || v.step.done) ? '播放结束' : v.audioLabel}</small></div></div>
+      <div><b>${msg('persona')}</b><small aria-live="polite">${v.audioState === 'idle' && (quiz || v.step.done) ? msg('playbackDone') : escapeHtml(v.audioLabel)}</small></div></div>
       ${(v.subtitle || !v.canPlay) ? `<p class="english" lang="en">${escapeHtml(line.en)}</p>` : ''}
       ${v.translated && !quiz ? `<p>${escapeHtml(line.zh)}</p>` : ''}
       <div class="tools">
-      ${v.canPlay ? button(v.playing ? 'stop':'replay',v.playing ? icon('stop')+'停止播放' : icon('replay')+'再听一次','soft','',locked) +
-        button('slow', icon('slow')+'慢一点','soft','',locked) : ''}
-      ${quiz ? '' : button('translate', icon('translate')+'用中文讲讲','soft','',locked)}
-      ${v.canPlay ? button('subtitle',icon('subtitle')+(v.subtitle ? '收起字幕' : '看字幕'),'soft') : ''}</div>
+      ${v.canPlay ? button(v.playing ? 'stop':'replay',v.playing ? icon('stop')+msg('stopPlayback') : icon('replay')+msg('listenAgain'),'soft','',locked) +
+        button('slow', icon('slow')+msg('slower'),'soft','',locked) : ''}
+      ${quiz ? '' : button('translate', icon('translate')+msg('explainChinese'),'soft','',locked)}
+      ${v.canPlay ? button('subtitle',icon('subtitle')+msg(v.subtitle ? 'hideCaptions' : 'showCaptions'),'soft') : ''}</div>
     </div>`
 }
 function recorder(v, review = false) {
@@ -2210,53 +2972,58 @@ function recorder(v, review = false) {
   const submit = v.recording || working
   const input = v.typing && !review && !submit
   return `<div class="response">
-    ${input ? `<form><input name="reply" autocomplete="off" aria-label="输入英文" value="${escapeHtml(v.draft)}" maxlength="250" placeholder="输入你的英文回答"><button class="primary" type="submit">发送</button></form>` :
-      v.canSpeak ? button('record', icon('mic')+(working ? '识别中…' : v.recording ? '发送录音' : review ? '再说一次' : '点一下说话'), 'primary ' + (v.recording ? 'hot' : ''),'',working) : ''}
-    ${submit ? button('stop','取消','link') : !review && v.canSpeak ? button('typing',v.typing ? '改用语音' : '输入英文','link') : ''}
+    ${input ? `<form><input name="reply" lang="en" autocomplete="off" aria-label="${msg('typeEnglish')}" value="${escapeHtml(v.draft)}" maxlength="250" placeholder="${msg('replyPlaceholder')}"><button class="primary" type="submit">${msg('send')}</button></form>` :
+      v.canSpeak ? button('record', icon('mic')+msg(working ? 'recognizing' : v.recording ? 'sendRecording' : review ? 'sayAgain' : 'tapToSpeak'), 'primary ' + (v.recording ? 'hot' : ''),'',working) : ''}
+    ${submit ? button('stop',msg('cancel'),'link') : !review && v.canSpeak ? button('typing',msg(v.typing ? 'useVoice' : 'typeEnglish'),'link') : ''}
   </div>`
 }
 function practice(v) {
   if (v.liveLesson) return livePractice(v)
   return `<div class="exercise">
-    <p class="kicker">${v.today.scene === v.course.scene ? v.today.sceneTitle : v.scenes.find(s=>s.id===v.course.scene).title}　/　对话练习</p>
-    <h1>${v.course.title}</h1><p>${v.course.goal}</p>
+    <p class="kicker">${escapeHtml(v.today.scene === v.course.scene ? v.today.sceneTitle : v.scenes.find(s=>s.id===v.course.scene).title)} / ${msg('conversation')}</p>
+    <h1>${escapeHtml(v.course.title)}</h1><p>${escapeHtml(v.course.goal)}</p>
     <div class="panel practice">
-      ${v.reply ? `<p class="said">你说　<span lang="en">${escapeHtml(v.reply)}</span></p>` : ''}
+      ${v.reply ? `<p class="said">${msg('youSaid')} · <span lang="en">${escapeHtml(v.reply)}</span></p>` : ''}
       ${player(v,false)}
-      ${v.step.done ? button('quiz','进入听力小测' + icon('next'),'primary') :
+      ${v.step.done ? button('quiz',msg('enterQuiz') + icon('next'),'primary') :
         `<div class="prompt">${v.hint ? `<b lang="en">${escapeHtml(v.step.hint)}</b>` : ''}
-        ${button('hint', v.hint ? '收起提示' : '给我一个开头', 'link')}</div>${recorder(v)}`}
-    </div>${!v.step.done ? button('quiz','跳过对话，只练听力','link skip','',v.recording || v.audioState === 'recognizing') : ''}</div>`
+        ${button('hint', msg(v.hint ? 'hideHint' : 'giveHint'), 'link')}</div>${recorder(v)}`}
+    </div>${!v.step.done ? button('quiz',msg('skipSpeaking'),'link skip','',v.recording || v.audioState === 'recognizing') : ''}</div>`
 }
 function quiz(v) {
   if (v.liveLesson) return liveQuiz(v)
-  return `<div class="exercise"><p class="kicker">听力小测　/　听一段新留言</p>
-    <h1>${v.course.quiz.zh}</h1><div class="panel practice">${player(v,true)}
+  return `<div class="exercise"><p class="kicker">${msg('quiz')} / ${msg('listenMessage')}</p>
+    <h1>${escapeHtml(v.course.quiz.zh)}</h1><div class="panel practice">${player(v,true)}
     <div class="choices">${v.course.quiz.choices.map((choice,i)=>button('answer',escapeHtml(choice),'answer',i)).join('')}</div></div></div>`
 }
 function review(v) {
   const r = v.result
-  return `<div class="exercise"><p class="kicker">练习回顾</p><h1>${r.correct ? '听对了！' : '再听一次，抓住关键词'}</h1>
+  return `<div class="exercise"><p class="kicker">${msg('review')}</p><h1>${msg(r.correct ? 'correct' : 'tryAgain')}</h1>
     <div class="panel practice">
-    <div class="pair"><strong>听力小测${r.quizHelp ? ' · 有辅助' : ''}</strong>${!v.liveLesson && v.canPlay ? button('replay',icon('sound')+'重听留言','link') : ''}</div>
+    <div class="pair"><strong>${msg('quiz')}${r.quizHelp ? ' · '+msg('assisted') : ''}</strong>${!v.liveLesson && v.canPlay ? button('replay',icon('sound')+msg('replayMessage'),'link') : ''}</div>
     <p class="english" lang="en">${escapeHtml(v.course.quiz.en)}</p>
-    <p>${r.correct ? '选对了 '+escapeHtml(r.answer) : '你选了 '+escapeHtml(r.choice)+'，答案是 '+escapeHtml(r.answer)}。${v.course.quiz.explanation}</p>
-    <hr><div class="pair"><strong>口语 · ${r.speakingLabel}</strong>${!v.liveLesson && v.canPlay ? button('model', icon('sound')+'听示范','link') : ''}</div>
-    <p class="muted">对话辅助 · ${r.assistance}</p><p class="english" lang="en">${escapeHtml(v.course.model)}</p><p>${r.feedback}</p>
-    ${v.retryText ? '<p class="said">'+escapeHtml(v.retryText)+'</p>' : ''}${v.liveLesson ? '<p class="muted">实时通话已挂断。口语结果由本机根据语音转写估计。</p>' : recorder(v,true)}</div>
-    <div class="pair">${button('restart','换一道再练','link')}${button('home','完成练习','primary')}</div></div>`
+    <p>${escapeHtml(msg(r.correct ? 'correctAnswer' : 'incorrectAnswer',{choice:r.choice, answer:r.answer}))} ${escapeHtml(v.course.quiz.explanation)}</p>
+    <hr><div class="pair"><strong>${msg('speaking')} · ${escapeHtml(r.speakingLabel)}</strong>${!v.liveLesson && v.canPlay ? button('model', icon('sound')+msg('model'),'link') : ''}</div>
+    <p class="muted">${msg('assistance')} · ${escapeHtml(r.assistance)}</p><p class="english" lang="en">${escapeHtml(v.course.model)}</p><p>${escapeHtml(r.feedback)}</p>
+    ${v.retryText ? '<p class="said">'+escapeHtml(v.retryText)+'</p>' : ''}${v.liveLesson ? `<p class="muted">${msg('liveEstimate')}</p>` : recorder(v,true)}</div>
+    <div class="pair">${button('restart',msg('newTask'),'link')}${button('home',msg('finish'),'primary')}</div></div>`
 }
 
 const views = { home, plan, history: historyView, settings, practice, quiz, review }
 let lastPage
 function render(v) {
+  locale = Object.hasOwn(window.sheLabels, v.locale) ? v.locale : 'zh-CN'
+  document.documentElement.lang = locale
+  document.title = 'She-English'
+  const languageFocused = document.activeElement?.hasAttribute('data-language')
   const reply = document.activeElement?.name === 'reply'
   const selection = reply && document.activeElement.selectionStart
   app.className = v.large ? 'large' : ''
   app.innerHTML = header(v) + `<main class="wrap">${v.error ? '<p role="alert">'+escapeHtml(v.error)+'</p>' : ''}${views[v.page](v)}</main>` +
-    `<footer>小舍为 AI 练习伙伴 · ${room.state.enabled ? 'GPT-Live 1.1 合成语音' : '设备合成语音'}</footer>`
+    `<footer>${msg('footer')} · ${msg(room.state.enabled ? 'liveSpeech' : 'deviceSpeech')}</footer>`
   if (v.page !== lastPage) window.scrollTo(0,0)
   lastPage = v.page
+  if (languageFocused) app.querySelector('[data-language]')?.focus()
   if (reply) {
     const input = app.querySelector('input')
     if (input) { input.focus(); input.setSelectionRange(selection,selection) }
@@ -2267,7 +3034,7 @@ const liveMode = document.body?.dataset?.live
 const room = window.createLiveRoom({
   configured: Boolean(liveMode), custom: liveMode === 'custom',
   createAudio: window.createLiveAudio, evaluate: window.evaluateLive,
-  change() { render(study.state) },
+  change() { render(study.localized()) },
   tick(seconds) {
     const el = document.querySelector('#live-clock')
     if (el) el.textContent = countdown(seconds)
@@ -2293,8 +3060,8 @@ const study = window.createStudy({
   confirm: (title,text) => window.confirm(title + '\n\n' + text),
   alert: (title,text) => window.alert(title + '\n\n' + text),
   async copy(text) {
-    try { await navigator.clipboard.writeText(text); window.alert('周报已复制，你可以自己选择分享给谁。') }
-    catch { window.prompt('复制本周摘要', text) }
+    try { await navigator.clipboard.writeText(text); window.alert(msg('copied')) }
+    catch { window.prompt(msg('copyPrompt'), text) }
   },
   feedback: () => window.open('https://github.com/JeremySheLYU/xiaoshe-english/issues','_blank','noopener,noreferrer')
 })
@@ -2313,7 +3080,12 @@ app.addEventListener('click', event => {
   }
   study.act(action,value)
 })
-app.addEventListener('input', event => study.input(event.target.value))
+app.addEventListener('change', event => {
+  if (event.target.matches('select[data-language]')) study.act('language', event.target.value)
+})
+app.addEventListener('input', event => {
+  if (event.target.name === 'reply') study.input(event.target.value)
+})
 app.addEventListener('submit', event => {
   event.preventDefault()
   study.act('sendText', event.target.elements.reply.value)
@@ -2321,6 +3093,7 @@ app.addEventListener('submit', event => {
 window.addEventListener('pageshow', () => study.resume())
 window.addEventListener('storage', () => study.resume())
 
+})();
 </script>
 </body>
 </html>

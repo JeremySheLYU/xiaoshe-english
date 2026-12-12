@@ -194,3 +194,30 @@ hr { border:none; border-top:1px solid var(--line); margin:18px 0 }
  .large .hero { min-height:410px }
  .response form { min-width:100% }
 }
+
+.language-picker { display:inline-flex; align-items:center; position:relative; max-width:100%; color:var(--ink) }
+.language-picker>.icon { position:absolute; left:12px; width:18px; pointer-events:none }
+.language-picker select { appearance:auto; font:inherit; font-size:.88em; color:inherit; cursor:pointer; min-height:44px; background:var(--white); border:1px solid #bacbc0; border-radius:12px; padding:5px 7px 5px 35px; max-width:100% }
+.language-picker select:focus-visible { outline:3px solid #d69b38; outline-offset:3px }
+.brand,.language-picker { flex-shrink:0 }
+html:lang(en) { font-family:system-ui,sans-serif }
+html:lang(zh-TW) { font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif }
+.settings>div { flex-wrap:wrap }
+.live-pick { min-width:0 }
+@media(min-width:781px) and (max-width:1020px) {
+  .mast { flex-wrap:wrap; justify-content:flex-start; gap:8px 16px; padding:8px 0 }
+  .mast nav { margin-left:auto }
+  .mast .nav { padding:0 9px }
+}
+@media(max-width:780px) {
+  .mast .language-picker select { font-size:.82em }
+  .pair { flex-wrap:wrap }
+  .scene { text-align:start }
+  .nav { flex:1; min-width:0; padding-inline:3px; text-align:center }
+  .intro,.mast { min-width:0 }
+}
+@media(max-width:400px) {
+  .mast { gap:6px; flex-wrap:wrap; padding-block:5px }
+  .settings .modes { flex-wrap:wrap }
+  .tools button { overflow-wrap:anywhere; min-width:0 }
+}

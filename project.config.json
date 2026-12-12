@@ -1,10 +1,10 @@
 {
-  "description": "小舍陪你练英语",
+  "description": "She-English",
   "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
   "compileType": "miniprogram",
   "appid": "touristappid",
-  "projectname": "xiaoshe-english",
+  "projectname": "She-English",
   "setting": {
     "es6": true,
     "enhance": true,

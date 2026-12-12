@@ -1,8 +1,16 @@
-# 小舍陪你练英语 · Xiaoshe English
+# She-English
 
 **用五分钟，练习用英语办成一件日常小事。** 先听对方说，再试着回答、追问或改口。最后听一段新留言，看看哪些信息听清了。
 
-A bilingual English listening and speaking companion for WeChat Mini Programs and the web. Created by **She LYU** · [MIT](LICENSE) · v0.2.0
+A bilingual English listening and speaking companion for WeChat Mini Programs and the web. Created by **She LYU** · [MIT](LICENSE) · v0.3.0
+
+**简体中文 · 繁體中文 · English**
+
+在首页或设置里切换界面语言。课程任务、听力问题、选项、提示、练习记录和周报会跟着切换。系统记住本机的选择，保留原有计划与进度。陪练伙伴仍叫「小舍」。
+
+在首頁或設定中選擇語言。切換後，課程說明、聽力問題、選項、提示、練習紀錄和週報都會使用所選語言。原有學習進度會保留。
+
+Choose your interface language on the home screen or in Settings. Your preference stays on this device. Lessons, results, and weekly summaries use your selection. English practice audio and Xiaoshe’s Mandarin explanations stay available in all three modes.
 
 ## GPT-Live 1.1 双向语音
 

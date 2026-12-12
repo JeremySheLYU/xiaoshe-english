@@ -1,5 +1,6 @@
 'use strict';
 
+const { weeklyText } = require('./i18n');
 const STORAGE_KEY = 'xiaoshe-progress-v1';
 const DAY = 86400000;
 const SCENES = ['call', 'coffee', 'station'];
@@ -124,15 +125,13 @@ function createProgress({ read, write, cloud, now = Date.now }) {
     const monday = date - (new Date(time).getDay() + 6) % 7;
     return records().filter(row => localDay(row.at) >= monday && localDay(row.at) <= date);
   }
-  function summary() {
+  function summary(locale = 'zh-CN') {
     const week = weekRows();
-    if (!week.length) return '这周我准备和小舍一起练英语。';
-    const topics = Array.from(new Set(week.map(row => NAMES[row.scene]))).join('、');
+    const topics = Array.from(new Set(week.map(row => NAMES[row.scene])));
     const dates = new Set(week.map(row => localDay(row.at))).size;
     const listening = week.filter(row => row.listening && !row.quizHelp).length;
     const speaking = week.filter(row => row.speaking === 'solo').length;
-    return '这周我和小舍练了' + dates + '天，完成' + week.length + '次练习。' +
-      '练过' + topics + '。听力小测有' + listening + '次独立答对，口语任务有' + speaking + '次独立完成。';
+    return weeklyText({ dates, count: week.length, topics, listening, speaking }, locale);
   }
 
   function enqueue(work) {

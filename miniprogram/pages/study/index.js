@@ -2,6 +2,7 @@
 
 const { createStudy } = require('../../lib/study')
 const { createAudio } = require('../../lib/wx-audio')
+const { languages, labelsFor } = require('../../lib/wx-labels')
 
 async function callCloud(event) {
   let response
@@ -16,15 +17,16 @@ async function callCloud(event) {
   return response.result
 }
 
-function modal(title, content, showCancel = true) {
+function modal(title, content, labels, showCancel = true) {
   return new Promise(resolve => wx.showModal({
     title, content, showCancel, confirmColor: '#16483c',
+    confirmText: labels.ok, cancelText: labels.cancel,
     success: result => resolve(result.confirm), fail: () => resolve(false)
   }))
 }
 
 Page({
-  data: { page: 'loading' },
+  data: { page: 'loading', locale: 'zh-CN', t: labelsFor('zh-CN'), languages },
   async onLoad() {
     const available = getApp().hasCloud
     let capabilities = {}
@@ -41,14 +43,16 @@ Page({
       cloudMessage: linked ? '微信云开发已连接' : available ? '连接失败，本次为本机体验。重新打开可重连。' : '当前为本机体验。配置微信云开发后可同步进度和使用语音。',
       read: key => wx.getStorageSync(scope + key),
       write: (key, value) => wx.setStorageSync(scope + key, value),
-      confirm: modal, alert: (title, content) => modal(title, content, false),
+      confirm: (title, content) => modal(title, content, this.data.t),
+      alert: (title, content) => modal(title, content, this.data.t, false),
       copy: data => wx.setClipboardData({ data }),
       feedback: () => wx.setClipboardData({ data: 'https://github.com/JeremySheLYU/xiaoshe-english/issues' }),
       consent: '发送后，本轮英语录音会交给腾讯云做语音识别。小舍不保存原音，识别文本只在本次练习中使用。也可用文字回答或只练听力。',
       render: (state, changes) => {
-        const next = initial || changes.page ? state : changes
+        const languageChanged = this.data.locale !== state.locale
+        const next = initial || changes.page || languageChanged ? state : changes
         const switched = this.data.page !== state.page
-        this.setData(next)
+        this.setData(languageChanged ? { ...next, t: labelsFor(state.locale) } : next)
         if (switched) wx.pageScrollTo({ scrollTop: 0, duration: 0 })
         initial = false
       }
