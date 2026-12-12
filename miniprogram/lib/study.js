@@ -4,7 +4,7 @@ const { scenes, lesson, respond } = require('./lessons')
 const { createProgress } = require('./progress')
 const { greeting, closing } = require('./greetings')
 
-const labels = { solo: '独立完成', help: '提示后完成', text: '文字对话', skip: '只练听力' }
+const labels = { partial: '已开口 · 待确认', solo: '独立完成', help: '提示后完成', text: '文字对话', skip: '只练听力' }
 const aids = { zh: '中文讲解', hint: '开头提示', repeat: '重听', slow: '慢速', subtitle: '字幕' }
 const sounds = {
   idle: '轮到你了', loading: '正在准备声音…', playing: '小舍正在说话',
@@ -23,6 +23,7 @@ function createStudy(io) {
   const progress = createProgress({ read: io.read, write: io.write, now, cloud: io.cloud })
   const settings = io.read('preferences') || {}
   const capabilities = io.capabilities
+  const live = io.live
   const view = {
     page: 'home', scenes, planScene: 'call', filter: 'all', period: 'all', error: '', draft: '',
     guided: settings.guided !== false, large: Boolean(settings.large),
@@ -102,8 +103,9 @@ function createStudy(io) {
 
   function navigate(page, extra = {}) {
     stop()
+    if (live) live.reset()
     session = null
-    update({ page, error: '', draft: '', course: null, step: null, reply: '', result: null, retryText: '', ...extra })
+    update({ page, liveLesson: false, error: '', draft: '', course: null, step: null, reply: '', result: null, retryText: '', ...extra })
     refresh()
   }
 
@@ -135,11 +137,15 @@ function createStudy(io) {
 
   function start(scene, day, plan, attempt) {
     stop()
+    if (live) live.reset()
     const count = progress.records().filter(r => r.scene === scene && r.day === day).length
     const course = lesson(scene, day, attempt == null ? count : attempt, view.guided)
+    const liveLesson = Boolean(live && live.state.enabled)
+    if (liveLesson) live.open(course)
     session = { course, plan, started: now(), help: new Set(), clarified: false, quizHelp: false, typed: false }
-    update({ page: 'practice', course, step: course.opening, turn: 1, error: '', reply: '', draft: '',
-      subtitle: !view.canPlay, translated: false, hint: false, typing: !view.canSpeak, retryText: '', result: null })
+    update({ page: 'practice', liveLesson, course, step: course.opening, turn: 1, error: '', reply: '', draft: '',
+      subtitle: !view.canPlay && !liveLesson, translated: false, hint: false, typing: !view.canSpeak, retryText: '', result: null })
+    if (liveLesson) return
     if (!view.canPlay) session.help.add('subtitle')
     return play([line(greeting(scene, view.family), 'zh'), line(course.opening.en, 'en', view.guided)])
   }
@@ -153,6 +159,7 @@ function createStudy(io) {
     const isQuiz = view.page === 'quiz' || view.page === 'review'
     const prompt = isQuiz ? view.course.quiz : view.step
     if (view.page !== 'review') help(kind)
+    if (view.liveLesson) return live.help(kind)
     const english = line(prompt.en, 'en', kind === 'slow' || (!isQuiz && view.guided))
     if (kind === 'slow') english.extraSlow = true
     if (kind === 'zh') {
@@ -202,6 +209,13 @@ function createStudy(io) {
 
   function quiz() {
     stop()
+    if (view.liveLesson) {
+      session.estimate = live.score()
+      session.clarified = session.estimate.clarified
+      session.quizHelp = live.state.phase !== 'connected'
+      update({ page: 'quiz', subtitle: session.quizHelp, draft: '', error: '', reply: '' })
+      return live.beginQuiz()
+    }
     session.quizHelp = !view.canPlay
     update({ page: 'quiz', subtitle: !view.canPlay, draft: '', error: '', reply: '' })
     return play([line(view.course.quiz.en)])
@@ -216,7 +230,9 @@ function createStudy(io) {
     const assisted = ['hint', 'zh', 'subtitle'].some(key => session.help.has(key))
     let speaking = assisted ? 'help' : 'solo'
     if (session.typed) speaking = 'text'
-    if (!step.done) speaking = 'skip'
+    const completed = session.estimate ? session.estimate.done : step.done
+    if (!completed) speaking = session.estimate && session.estimate.spoke ? 'partial' : 'skip'
+    if (view.liveLesson && (live.state.phase !== 'connected' || !live.state.quizText.trim())) session.quizHelp = true
     const row = {
       id: at.toString(36) + '-' + Math.random().toString(36).slice(2),
       at, scene: course.scene, day: course.day, attempt: course.attempt, plan: session.plan,
@@ -225,7 +241,8 @@ function createStudy(io) {
       speaking, listening: index === q.answer, quizHelp: session.quizHelp
     }
     progress.add(row)
-    const feedback = session.clarified && step.done ? '你主动追问，确认了关键信息。' : course.tip
+    if (view.liveLesson) live.reset()
+    const feedback = session.clarified && completed ? '你主动追问，确认了关键信息。' : course.tip
     update({ page: 'review', result: {
       assistance: row.help.map(key => aids[key]).join('、') || '未使用',
       correct: row.listening, speakingLabel: labels[speaking], feedback, quizHelp: row.quizHelp,
@@ -236,7 +253,7 @@ function createStudy(io) {
       // A lesson may finish while an earlier pull is still in flight.
       Promise.resolve(syncJob).then(() => { if (alive && progress.status().enabled) synchronize() })
     }
-    return play([line(closing, 'zh')])
+    if (!view.liveLesson) return play([line(closing, 'zh')])
   }
 
   const actions = {
@@ -256,6 +273,10 @@ function createStudy(io) {
     lesson(value) {
       const p = progress.today()
       return start(view.planScene, Number(value), !p.complete && p.scene === view.planScene && p.day === Number(value))
+    },
+    switchDevice() {
+      if (!session || !view.liveLesson || view.page !== 'practice') return
+      return start(view.course.scene, view.course.day, session.plan, view.course.attempt)
     },
     reviewDue: () => start(view.today.scene, view.today.reviewDay, false),
     retry(id) {
@@ -278,7 +299,7 @@ function createStudy(io) {
       if (!view.subtitle) help('subtitle')
       update({ subtitle: !view.subtitle })
     },
-    hint() { help('hint'); update({ hint: !view.hint }) },
+    hint() { help('hint'); if (view.liveLesson) return live.help('hint'); update({ hint: !view.hint }) },
     typing() { stop(); update({ typing: !view.typing }) },
     sendText: value => handleReply(String(value || view.draft), true),
     quiz,
@@ -320,7 +341,7 @@ function createStudy(io) {
   return {
     act, resume, stop, get state() { return view },
     input(value) { view.draft = value },
-    dispose() { alive = false; token++; audio.dispose() }
+    dispose() { alive = false; token++; if (live) live.reset(); audio.dispose() }
   }
 }
 

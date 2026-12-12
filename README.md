@@ -2,9 +2,26 @@
 
 **用五分钟，练习用英语办成一件日常小事。** 先听对方说，再试着回答、追问或改口。最后听一段新留言，看看哪些信息听清了。
 
-A bilingual English listening and speaking companion for WeChat Mini Programs and the web. Created by **She LYU** · [MIT](LICENSE) · v0.1.0
+A bilingual English listening and speaking companion for WeChat Mini Programs and the web. Created by **She LYU** · [MIT](LICENSE) · v0.2.0
 
-## 现在就试一节
+## GPT-Live 1.1 双向语音
+
+在 [OpenAI API 支持的地区](https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories) 使用网页版。中国大陆目前不在该列表，微信版仍使用下方的境内服务。需要能访问 [GPT-Live 1.1](https://developers.openai.com/api/docs/models/gpt-live-1.1) 的 OpenAI 项目密钥和 API 额度。
+
+1. Mac 安装 Node.js 18+ 后，双击项目根目录的 [Start_Xiaoshe_Live.command](Start_Xiaoshe_Live.command)。也可在该目录执行 `zsh Start_Xiaoshe_Live.command`。在终端的隐藏输入框粘贴项目密钥，按回车。启动器不把密钥写入文件或历史记录。
+2. 使用新打开的 Chrome 本机页面。也可在已安全设置 `OPENAI_API_KEY` 环境变量的终端运行 `npm start`，再进入 [本机页面](http://127.0.0.1:8791)。双击静态 HTML 只能用设备语音。
+3. 首页可选 Meridian 或 Gleam。选好课程，点「接通小舍」并允许麦克风。接通后可以随时说话、打断、追问。试着说「小舍，刚才那句话是什么意思？」，听完解释再接着用英语回答。
+4. 进入小测后麦克风自动静音。答题、挂断、切换标签页或达到约五分钟时，网页会结束本次连接。切到别的窗口前建议手动挂断。退出时在终端按 Control + C 关闭本机服务。
+
+**通话会产生 API 费用**。接通时才创建语音会话，静音不停止计费。请查看 [模型计费说明](https://developers.openai.com/api/docs/models/gpt-live-1.1)。网页端计时器用于提醒与自动挂断，建议另在服务商后台关注实际用量。
+
+**数据如何处理**。本机服务向 `/v1/live/sessions` 发送由课程生成的提示、选定音色和连接信息。浏览器通过 WebRTC 将麦克风声音传给 OpenAI。会话使用 `store: false`，小舍只在内存中处理字幕，交卷后清理。服务商的数据处理按其政策执行。项目密钥只留在本机服务进程里，请勿写入前端、Git 或反馈内容。服务仅供本机使用，无公网鉴权，请勿转发端口。
+
+**听说结果**。实时模式支持自由措辞。小舍用学习者的转写估计是否说出关键信息并完成确认，字幕不完整时可能显示「待确认」。题目由实时模型朗读，可能与原句有出入。朗读不清楚时可重听、查看原句。主动挂断后仍可用字幕完成小测。设备朗读模式保留逐轮练习。
+
+**自己的声音**。Meridian 和 Gleam 是内置音色。若你的项目已有经本人授权建立的 [OpenAI 自定义声音](https://developers.openai.com/api/docs/guides/custom-voices)，可在本机服务启动前将 `OPENAI_LIVE_VOICE_ID` 设为相应的 `voice_…` 标识。此设置仅适用于私人本机服务。微信版的百炼音色 ID 与 OpenAI 不通用。
+
+## 不用 API 也能试一节
 
 [下载完整项目 ZIP](https://github.com/JeremySheLYU/xiaoshe-english/archive/refs/heads/main.zip)，解压后用 Chrome 打开 [dist/xiaoshe.html](dist/xiaoshe.html)。无需账号、密钥或安装软件。若直接打开文件时浏览器限制麦克风，可改用下面的本机预览。
 
@@ -13,7 +30,7 @@ A bilingual English listening and speaking companion for WeChat Mini Programs an
 3. 点「进入听力小测」，听新的留言再选答案。回顾页可重听原句、听口语示范或再练一次。
 4. 在「我的记录」按场景和时间筛选，查看本周摘要。复制后由你决定是否分享。
 
-网页版使用浏览器提供的通用合成音与英语识别服务。识别可能需要联网，是否可用取决于设备、浏览器和网络。拒绝麦克风权限后可输入英文或只练听力。请使用相同的浏览器和打开方式查看原有进度，移动文件、换网址或清理浏览器数据可能改变或移除本机记录。
+设备朗读模式使用浏览器提供的通用合成音与英语识别服务。识别可能需要联网，是否可用取决于设备、浏览器和网络。拒绝麦克风权限后可输入英文或只练听力。请使用相同的浏览器和打开方式查看原有进度，移动文件、换网址或清理浏览器数据可能改变或移除本机记录。
 
 ## 学什么
 
@@ -98,7 +115,7 @@ node tools/voice.js enroll en /private/voice/en.wav
 
 ## 数据与发布检查
 
-- 应用只将精简的学习结果写入进度记录，不包含练习原音或对话全文。小程序在发送后把当轮音频交给腾讯云识别，临时音频用后清理。网页语音识别可能从开始录音时就交由浏览器服务处理。
+- 应用只将精简的学习结果写入进度记录，不包含练习原音或对话全文。小程序在发送后把当轮音频交给腾讯云识别，临时音频用后清理。设备朗读模式的网页语音识别可能从开始录音时就交由浏览器服务处理。
 - 本机和云端均按最近 30 天筛选。设备读写时清理过期结果，云端定时清理。云端每个账号最多同步 1,500 条结果。清除进度后保留防止旧记录回流的版本信息和语音用量计数。周报只复制到剪贴板。
 - 发布微信体验版前，用两个不同账号测试音色隔离，用相同账号的两台设备测试同步和清除。在中国大陆的 iOS、Android 微信以及 Wi-Fi 和移动网络上实测录音、来电打断、断网重试、延迟与成本。根据实际运营主体核对平台类目、备案、隐私与合成内容标识等发布条件。
 - 问题反馈请到 [Issues](https://github.com/JeremySheLYU/xiaoshe-english/issues)，请勿附上私人录音、密钥、账号标识或个人学习记录。

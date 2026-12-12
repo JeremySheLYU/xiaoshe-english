@@ -148,7 +148,7 @@ test('The standalone page includes runnable scripts and renders without external
     localStorage: { getItem() { return null } }
   })
   const scripts = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-  assert.equal(scripts.length,3)
+  assert.equal(scripts.length,5)
   scripts.forEach(([,code]) => vm.runInContext(code,context))
   assert.match(app.innerHTML,/开始今天的练习/)
   assert.match(app.innerHTML,/听清日期和时间/)

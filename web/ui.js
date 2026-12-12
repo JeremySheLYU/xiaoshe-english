@@ -50,10 +50,85 @@ function modes(v) {
   return `<div class="modes" aria-label="练习难度">${[true,false].map((easy,i) =>
     button('guided', ['有引导','少提示'][i], easy === v.guided ? 'on' : '', '', easy === v.guided)).join('')}</div>`
 }
+const voiceNames = { meridian: 'Meridian · 男声', gleam: 'Gleam · 女声', custom: '本人授权音色', device: '设备朗读' }
+function voicePicker(includeDevice = true) {
+  const s = room.state
+  const choices = includeDevice ? [...s.voices, 'device'] : s.voices
+  const picked = s.enabled ? s.voice : 'device'
+  return `<div class="filters live-pick">${choices.map(id =>
+    button('voiceChoice',voiceNames[id],id === picked ? 'selected' : '',id)).join('')}</div>`
+}
+
+function voiceBar() {
+  const s = room.state
+  if (!s.configured) return `<div class="live-bar"><b>${icon('sound')} 设备朗读</b>${button('settings','如何启用 GPT-Live 1.1' + icon('next'),'link')}</div>`
+  return `<div class="live-bar"><b>${icon('sound')} ${s.enabled ? 'GPT-Live 1.1' : '语音选择'}</b>${voicePicker()}</div>`
+}
+
+function liveSettings() {
+  return `<section class="panel live-settings"><h2>GPT-Live 1.1 · 实时语音</h2>
+    ${room.state.configured ? voicePicker() : '<p>在项目根目录双击 <b>Start_Xiaoshe_Live.command</b>，在终端输入 OpenAI 项目密钥。使用新打开的本机网页。</p>'}
+    <p class="muted">仅在 OpenAI 支持的地区使用。点击接通后，麦克风声音通过 WebRTC 传给 OpenAI。通话按时长计费，静音时仍会计费。切到其他标签页会挂断。</p>
+    <p class="muted">小舍不保存通话录音和字幕，只在答完小测后记录学习结果。</p></section>`
+}
+function countdown(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0')
+}
+function liveClock() {
+  return `<span class="remaining">${icon('clock')} <span id="live-clock">${countdown(room.state.seconds)}</span></span>`
+}
+function transcript(role) {
+  return escapeHtml(room.history(role) || (role === 'user' ? '等你开口…' : '等小舍说话…'))
+}
+function livePractice(v) {
+  const s = room.state
+  const talking = s.phase === 'connected'
+  const connecting = s.phase === 'connecting'
+  const repeat = s.phase === 'closed'
+  const canQuiz = talking || (repeat && room.history('user').length > 0)
+  return `<div class="exercise"><p class="kicker">小舍　/　GPT-Live 1.1 · ${voiceNames[s.voice]}</p>
+    <h1>${v.course.title}</h1><p>${v.course.goal}</p>
+    <section class="panel practice live-card">
+    <div class="live-banner"><div class="wave ${talking && !s.muted ? 'animate' : ''}">${'<i></i>'.repeat(7)}</div>
+      <div><b>${talking ? s.muted ? '麦克风已静音' : '已接通，直接说就好' : connecting ? '正在接通小舍…' : repeat ? '通话已结束' : '和小舍聊一聊'}</b>
+      <small>${talking ? '可以随时插话，也可以说「慢一点」。' : connecting ? '请允许浏览器使用麦克风。' : '像打电话一样，用英语完成今天的任务。'}</small></div>
+      ${talking ? liveClock() : ''}</div>
+    ${s.error ? '<p role="alert">'+escapeHtml(s.error)+'</p>' : ''}
+    ${talking ? `<div class="tools">
+      ${button('replay',icon('replay')+'再听一次') + button('slow',icon('slow')+'慢一点') +
+        button('translate',icon('translate')+'用中文讲讲') + button('subtitle',icon('subtitle')+(v.subtitle ? '收起字幕' : '看字幕'))}
+      </div>
+      ${v.subtitle ? `<div class="captions"><b>小舍</b><p id="live-assistant">${transcript('assistant')}</p><b>你说</b><p id="live-user">${transcript('user')}</p></div>` : ''}
+      <div class="prompt">${button('hint','听示范','link') + button('mute',icon('mic') + (s.muted ? '继续说话' : '静音'),'soft') + button('hangup','挂断','danger soft')}</div>` :
+      connecting ? button('hangup','取消连接','soft') : `${voicePicker(false)}
+      <p class="muted">接通后，麦克风声音将发送给 OpenAI。API 按时长计费，每次最多 5 分钟。小舍不保存录音和对话原文。</p>
+      ${button('connect',icon('mic') + (repeat ? '重新接通' : '接通小舍'),'primary')}`}
+    </section>
+    ${canQuiz ? button('quiz', (talking ? '进入听力小测' : '使用字幕完成小测') + icon('next'),'primary') : ''}
+    ${!talking && !connecting ? button('deviceLesson','改用设备朗读或文字练习','link skip') : ''}
+    </div>`
+}
+function liveQuiz(v) {
+  const s = room.state
+  const active = s.phase === 'connected'
+  const q = v.course.quiz
+  return `<div class="exercise"><p class="kicker">听力小测　/　GPT-Live 1.1</p>
+    <h1>${q.zh}</h1><div class="panel practice">
+    ${active ? `<div class="pair"><b>麦克风已静音</b>${liveClock()}</div>
+    <p class="muted">听一段新留言，选好答案后自动挂断。</p>
+    <div class="tools">${button('replay',icon('replay')+'重听') + button('slow',icon('slow')+'慢一点') +
+    button('subtitle',icon('subtitle')+(v.subtitle ? '收起原句' : '看原句'))}</div>` :
+    '<p class="muted">通话已结束，请阅读原句后作答。本题会标记为使用辅助。</p>'}
+    ${v.subtitle || !active ? '<p class="english" lang="en">' + escapeHtml(q.en) + '</p>' : ''}
+    <div class="choices">${q.choices.map((c,i)=>button('answer',escapeHtml(c),'answer',i)).join('')}</div></div>
+    ${active ? button('hangup','挂断并改看原句','link skip') : ''}</div>`
+}
+
 function home(v) {
   const t = v.today
   return `<section class="intro"><div><p class="kicker">本周已练习 ${v.weekCount} 次</p>
     <h1>${t.complete ? '今天练得不错！' : '今天，开口说几句吧'}</h1></div>${modes(v)}</section>
+    ${voiceBar()}
     <section class="hero">${landscape}
       <div class="copy"><div class="eyebrow">${icon(t.scene)} ${t.sceneTitle}　/　第 ${t.day} 节</div>
       <h2>${t.title}</h2><p>${icon('clock')} 约 5 分钟　听一段，聊几句</p>
@@ -90,10 +165,10 @@ function historyView(v) {
     <p class="muted">当前浏览器保存最近 30 天的练习结果。</p>`
 }
 function settings(v) {
-  return `<h1>设置</h1><div class="panel settings">
+  return `<h1>设置</h1>${liveSettings()}<div class="panel settings">
     <div>练习难度 ${modes(v)}</div>
     <div>放大文字 ${button('large',v.large ? '已开启' : '开启','soft')}</div>
-    <div>小舍的声音 <span>${v.voiceLabel}</span></div>
+    <div>小舍的声音 <span>${room.state.enabled ? voiceNames[room.state.voice] : v.voiceLabel}</span></div>
     <div>进度存储 <span>浏览器本机 · 30 天</span></div>
     ${button('privacy','语音和隐私说明' + icon('next'),'row')}
     ${v.consented ? button('revoke','下次使用麦克风前重新询问','row') : ''}
@@ -127,6 +202,7 @@ function recorder(v, review = false) {
   </div>`
 }
 function practice(v) {
+  if (v.liveLesson) return livePractice(v)
   return `<div class="exercise">
     <p class="kicker">${v.today.scene === v.course.scene ? v.today.sceneTitle : v.scenes.find(s=>s.id===v.course.scene).title}　/　对话练习</p>
     <h1>${v.course.title}</h1><p>${v.course.goal}</p>
@@ -139,6 +215,7 @@ function practice(v) {
     </div>${!v.step.done ? button('quiz','跳过对话，只练听力','link skip','',v.recording || v.audioState === 'recognizing') : ''}</div>`
 }
 function quiz(v) {
+  if (v.liveLesson) return liveQuiz(v)
   return `<div class="exercise"><p class="kicker">听力小测　/　听一段新留言</p>
     <h1>${v.course.quiz.zh}</h1><div class="panel practice">${player(v,true)}
     <div class="choices">${v.course.quiz.choices.map((choice,i)=>button('answer',escapeHtml(choice),'answer',i)).join('')}</div></div></div>`
@@ -147,12 +224,12 @@ function review(v) {
   const r = v.result
   return `<div class="exercise"><p class="kicker">练习回顾</p><h1>${r.correct ? '听对了！' : '再听一次，抓住关键词'}</h1>
     <div class="panel practice">
-    <div class="pair"><strong>听力小测${r.quizHelp ? ' · 有辅助' : ''}</strong>${v.canPlay ? button('replay',icon('sound')+'重听留言','link') : ''}</div>
+    <div class="pair"><strong>听力小测${r.quizHelp ? ' · 有辅助' : ''}</strong>${!v.liveLesson && v.canPlay ? button('replay',icon('sound')+'重听留言','link') : ''}</div>
     <p class="english" lang="en">${escapeHtml(v.course.quiz.en)}</p>
     <p>${r.correct ? '选对了 '+escapeHtml(r.answer) : '你选了 '+escapeHtml(r.choice)+'，答案是 '+escapeHtml(r.answer)}。${v.course.quiz.explanation}</p>
-    <hr><div class="pair"><strong>口语 · ${r.speakingLabel}</strong>${v.canPlay ? button('model', icon('sound')+'听示范','link') : ''}</div>
+    <hr><div class="pair"><strong>口语 · ${r.speakingLabel}</strong>${!v.liveLesson && v.canPlay ? button('model', icon('sound')+'听示范','link') : ''}</div>
     <p class="muted">对话辅助 · ${r.assistance}</p><p class="english" lang="en">${escapeHtml(v.course.model)}</p><p>${r.feedback}</p>
-    ${v.retryText ? '<p class="said">'+escapeHtml(v.retryText)+'</p>' : ''}${recorder(v,true)}</div>
+    ${v.retryText ? '<p class="said">'+escapeHtml(v.retryText)+'</p>' : ''}${v.liveLesson ? '<p class="muted">实时通话已挂断。口语结果由本机根据语音转写估计。</p>' : recorder(v,true)}</div>
     <div class="pair">${button('restart','换一道再练','link')}${button('home','完成练习','primary')}</div></div>`
 }
 
@@ -163,7 +240,7 @@ function render(v) {
   const selection = reply && document.activeElement.selectionStart
   app.className = v.large ? 'large' : ''
   app.innerHTML = header(v) + `<main class="wrap">${v.error ? '<p role="alert">'+escapeHtml(v.error)+'</p>' : ''}${views[v.page](v)}</main>` +
-    `<footer>小舍为 AI 练习伙伴，使用设备合成语音</footer>`
+    `<footer>小舍为 AI 练习伙伴 · ${room.state.enabled ? 'GPT-Live 1.1 合成语音' : '设备合成语音'}</footer>`
   if (v.page !== lastPage) window.scrollTo(0,0)
   lastPage = v.page
   if (reply) {
@@ -172,7 +249,28 @@ function render(v) {
   }
 }
 
+const liveMode = document.body?.dataset?.live
+const room = window.createLiveRoom({
+  configured: Boolean(liveMode), custom: liveMode === 'custom',
+  createAudio: window.createLiveAudio, evaluate: window.evaluateLive,
+  change() { render(study.state) },
+  tick(seconds) {
+    const el = document.querySelector('#live-clock')
+    if (el) el.textContent = countdown(seconds)
+  },
+  captions() {
+    for (const role of ['user','assistant']) {
+      const el = document.querySelector('#live-' + role)
+      if (el) {
+        el.textContent = room.history(role)
+        el.scrollTop = el.scrollHeight
+      }
+    }
+  }
+})
+
 const study = window.createStudy({
+  live: room,
   read(key) { try { return JSON.parse(localStorage.getItem('xs:' + key)) } catch { return null } },
   write(key, data) { localStorage.setItem('xs:' + key, JSON.stringify(data)) },
   capabilities: { asr: Boolean(window.SpeechRecognition || window.webkitSpeechRecognition), tts: Boolean(window.speechSynthesis) },
@@ -189,7 +287,17 @@ const study = window.createStudy({
 
 app.addEventListener('click', event => {
   const button = event.target.closest('button[data-action]')
-  if (button) study.act(button.dataset.action,button.dataset.value)
+  if (!button) return
+  const { action, value } = button.dataset
+  if (action === 'voiceChoice') return room.choose(value)
+  if (action === 'connect') return room.connect()
+  if (action === 'mute') return room.toggleMute()
+  if (action === 'hangup') return room.end('已挂断，麦克风已关闭。')
+  if (action === 'deviceLesson') {
+    room.choose('device')
+    return study.act('switchDevice')
+  }
+  study.act(action,value)
 })
 app.addEventListener('input', event => study.input(event.target.value))
 app.addEventListener('submit', event => {

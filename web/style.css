@@ -135,7 +135,28 @@ input { width:0; min-width:0; flex:1; background:white; border:1.5px solid #a0b9
 hr { border:none; border-top:1px solid var(--line); margin:18px 0 }
 .practice p+p { margin-top:10px }
 [role=alert] { background:#fff1da; padding:10px 16px; margin-bottom:18px; border-radius:12px; color:#7d3e21 }
+.live-bar,.live-banner,.live-bar b,.remaining { display:flex; align-items:center; gap:10px }
+.live-bar { justify-content:space-between; flex-wrap:wrap; margin:-10px 0 18px }
+.live-bar .icon { width:1.15em }
+.live-bar b { font-size:.93em }
+.live-pick { flex-wrap:wrap; gap:6px }
+.live-pick button { border:1px solid var(--line); background:var(--white); min-height:40px }
+.live-pick button.selected { border-color:#7aa492; background:#e4f1e6 }
+.live-settings { margin-bottom:20px }
+.live-settings p,.live-settings .filters,.live-card .filters { margin:14px 0; overflow-wrap:anywhere }
+.live-card { margin-bottom:22px }
+.live-card .tools { margin-bottom:20px }
+.live-banner { margin-bottom:22px; text-align:left; flex-wrap:wrap }
+.live-banner small { display:block; color:var(--muted); margin-top:4px }
+.remaining { font-variant-numeric:tabular-nums; margin-left:auto; color:var(--brand); font-size:.95em }
+.captions { text-align:left; border-radius:14px; padding:16px 20px; background:#eef4ed }
+.captions p { max-height:6.5em; overflow:auto; overflow-wrap:anywhere; margin:0 0 10px }
+.live-card .danger { color:#92362b; background:#ffede6 }
 @media(max-width:780px) {
+ .live-bar { margin:0 0 14px; gap:6px }
+ .live-banner .wave { display:none }
+ .live-bar .link { font-size:.79em }
+ .live-pick { font-size:.91em }
  .wrap { width:min(100% - 32px,620px) }
  main { padding:25px 0 }
  .mast { min-height:65px }

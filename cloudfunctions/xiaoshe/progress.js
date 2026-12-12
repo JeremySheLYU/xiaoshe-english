@@ -7,7 +7,7 @@ const RETENTION = 30 * DAY;
 const INITIAL = 'initial';
 const HELP = new Set(['zh', 'hint', 'repeat', 'slow', 'subtitle']);
 const SCENES = new Set(['call', 'coffee', 'station']);
-const SPEAKING = new Set(['solo', 'help', 'skip', 'text']);
+const SPEAKING = new Set(['solo', 'help', 'skip', 'text', 'partial']);
 const MAX_RECORDS = 1500;
 
 class InputError extends Error {}

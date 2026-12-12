@@ -5,7 +5,7 @@ const DAY = 86400000;
 const SCENES = ['call', 'coffee', 'station'];
 const NAMES = { call: '约视频电话', coffee: '咖啡店点单', station: '车站问路' };
 const HELP = ['zh', 'hint', 'repeat', 'slow', 'subtitle'];
-const SPEAKING = ['solo', 'help', 'skip', 'text'];
+const SPEAKING = ['solo', 'help', 'skip', 'text', 'partial'];
 const BOOLS = ['guided', 'listening', 'quizHelp', 'clarified', 'plan'];
 
 function localDay(time) {
@@ -51,7 +51,7 @@ function reviewTopic(records, scene, day, time) {
     if (row.scene === scene && row.day < day && !latest.has(row.day)) latest.set(row.day, row);
   }
   const previous = Array.from(latest.values()).filter(row => localDay(row.at) < date);
-  const needsPractice = row => !row.listening || row.quizHelp || row.speaking === 'help';
+  const needsPractice = row => !row.listening || row.quizHelp || row.speaking === 'help' || row.speaking === 'partial';
   const byOldest = (a, b) => a.at - b.at || a.day - b.day;
   const weak = previous.filter(needsPractice).sort(byOldest);
   if (weak.length) return weak[0].day;
