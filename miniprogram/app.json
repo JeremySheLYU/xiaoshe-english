@@ -1,0 +1,12 @@
+{
+  "pages": ["pages/study/index"],
+  "window": {
+    "navigationBarTitleText": "小舍陪你练英语",
+    "navigationBarBackgroundColor": "#f7f6ef",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f6ef"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "__usePrivacyCheck__": true
+}

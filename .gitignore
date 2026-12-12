@@ -21,6 +21,7 @@ private/
 *.npy
 *.sqlite*
 *.log
-dist/
+dist/*
+!dist/xiaoshe.html
 coverage/
 cloudfunctions/xiaoshe/lesson-lines.json

@@ -1,0 +1,16 @@
+{
+  "name": "xiaoshe-english",
+  "version": "0.1.0",
+  "private": true,
+  "description": "小舍陪你练英语 · Everyday listening and speaking practice",
+  "author": "She LYU",
+  "license": "MIT",
+  "repository": "github:JeremySheLYU/xiaoshe-english",
+  "scripts": {
+    "build": "node tools/preview.js --build",
+    "start": "node tools/preview.js",
+    "test": "node --test tests/*.test.js",
+    "prepare:cloud": "node tools/prepare.js"
+  },
+  "engines": { "node": ">=18" }
+}

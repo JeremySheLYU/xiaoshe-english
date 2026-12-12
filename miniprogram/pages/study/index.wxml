@@ -1,0 +1,188 @@
+<view class="shell {{large ? 'large' : ''}}">
+  <view class="topbar" wx:if="{{page === 'home'}}">
+    <view class="brand">
+      <view class="brandmark" aria-hidden="true"><view class="bubble-back"></view><view class="bubble-front"></view></view>
+      <text class="brand-name">小舍</text>
+    </view>
+    <button class="top-action" bindtap="act" data-action="settings">设置</button>
+  </view>
+  <view class="topbar inner-top" wx:elif="{{page !== 'loading'}}">
+    <button class="back" bindtap="act" data-action="home"><view class="chevron left"></view><text>首页</text></button>
+    <text class="wordmark">小舍</text>
+  </view>
+  <view wx:if="{{error}}" class="notice" aria-role="alert">{{error}}</view>
+
+  <view wx:if="{{page === 'loading'}}" class="panel section"><text class="card-title">正在准备练习…</text></view>
+  <block wx:elif="{{page === 'home'}}">
+    <view class="hero">
+      <view class="hero-copy">
+        <text class="caption">{{today.complete ? '今天已完成' : '今天的听说练习'}}</text>
+        <text class="hero-title">{{today.title}}</text>
+        <text class="hero-sub">{{today.sceneTitle}} · 第 {{today.day}} 天</text>
+      </view>
+      <view class="landscape" aria-hidden="true">
+        <view class="sun"></view><view class="cloud cloud-one"></view><view class="cloud cloud-two"></view>
+        <view class="hill hill-distant"></view><view class="hill hill-left"></view>
+        <view class="tree tree-far"><view class="trunk"></view><view class="crown"></view></view>
+        <view class="cottage"><view class="wall"></view><view class="flue"></view><view class="roof"></view><view class="door"></view><view class="window"></view></view>
+        <view class="tree tree-near"><view class="trunk"></view><view class="crown"></view></view>
+        <view class="hill hill-front"></view><view class="hill hill-edge"></view>
+      </view>
+    </view>
+    <button class="primary home-start" bindtap="act" data-action="start"><view class="play-mark"></view>{{today.complete ? '再练一次' : '开始练习'}}</button>
+    <view class="voice-note"><view class="status-dot"></view><text>AI 练习伙伴 · {{voiceLabel}}</text></view>
+    <view class="section panel">
+      <view class="row between"><text class="card-title">七天练习计划</text><button class="text-action" bindtap="act" data-action="plan">查看计划<view class="chevron"></view></button></view>
+      <view class="week-strip">
+        <view wx:for="{{days}}" wx:key="day" class="week-day {{item.done ? 'completed' : ''}} {{item.current ? 'current' : ''}}" aria-label="第{{item.day}}天{{item.done ? '，已完成' : ''}}{{item.current ? '，今天' : ''}}">
+          <view class="day-circle"><view wx:if="{{item.done}}" class="check-mark"></view><text wx:else>{{item.day}}</text></view>
+          <text class="day-caption">{{item.current ? '今天' : '第' + item.day + '天'}}</text>
+        </view>
+      </view>
+      <view wx:if="{{today.reviewDay}}" class="divider"></view>
+      <button wx:if="{{today.reviewDay}}" class="review-due" bindtap="act" data-action="reviewDue"><view><text class="tiny-key">今日复习</text><text>{{today.reviewTitle}}</text></view><view class="chevron"></view></button>
+    </view>
+    <view class="section option-group">
+      <button class="option" bindtap="act" data-action="guided" aria-label="引导模式，{{guided ? '已开启' : '已关闭'}}"><view class="option-copy"><text class="option-name">练习提示</text><text class="option-desc">{{guided ? '引导模式 · 短句和自然慢速' : '少提示模式 · 更自然的对话'}}</text></view><view class="switch {{guided ? 'on' : ''}}"><view></view></view></button>
+      <button class="option" bindtap="act" data-action="history"><text class="option-name">我的练习记录</text><view class="chevron"></view></button>
+    </view>
+  </block>
+
+  <block wx:elif="{{page === 'plan'}}">
+    <view class="page-heading"><text class="page-title">练习计划</text><text class="lead">选一个生活场景，再选今天想练的任务。</text></view>
+    <view class="segments">
+      <button wx:for="{{scenes}}" wx:key="id" class="segment {{planScene === item.id ? 'selected' : ''}}" bindtap="act" data-action="scene" data-value="{{item.id}}">{{item.title}}</button>
+    </view>
+    <view class="section option-group">
+      <button class="option" wx:for="{{planLessons}}" wx:key="day" bindtap="act" data-action="lesson" data-value="{{item.day}}">
+        <view class="row list-label"><text class="day-number {{item.done ? 'done' : ''}}">{{item.day}}</text><text class="option-name">{{item.title}}</text></view>
+        <view class="row"><text wx:if="{{item.done}}" class="tiny-key done-label">已完成</text><view class="chevron"></view></view>
+      </button>
+    </view>
+  </block>
+
+  <block wx:elif="{{page === 'practice'}}">
+    <view class="page-heading"><text class="caption">情景对话 · 第 {{turn}} 轮</text><text class="page-title">{{course.title}}</text></view>
+    <view class="task-card"><text class="tiny-key">你的任务</text><text class="body">{{course.goal}}</text></view>
+    <view class="section panel">
+      <view class="row between"><text class="card-title">{{canPlay ? '听小舍说' : '小舍的对话'}}</text><text class="audio-status">{{!canPlay && audioState === 'idle' ? '字幕模式' : audioLabel}}</text></view>
+      <text wx:if="{{subtitle || !canPlay}}" class="english">{{step.en}}</text>
+      <text wx:if="{{translated}}" class="translation">{{step.zh}}</text>
+      <view class="actions">
+        <button wx:if="{{canPlay}}" class="secondary compact" bindtap="act" data-action="replay" disabled="{{!canPlay || recording || busy}}">再听一次</button>
+        <button wx:if="{{canPlay}}" class="secondary compact" bindtap="act" data-action="slow" disabled="{{!canPlay || recording || busy}}">慢一点</button>
+        <button class="secondary compact" bindtap="act" data-action="translate" disabled="{{recording || busy || (!canPlay && translated)}}">{{canPlay ? '用中文讲讲' : '看中文解释'}}</button>
+        <button wx:if="{{canPlay}}" class="secondary compact" bindtap="act" data-action="subtitle">{{subtitle ? '收起字幕' : '看英文字幕'}}</button>
+        <button wx:if="{{playing && !recording}}" class="subtle compact" bindtap="act" data-action="stop">{{audioState === 'loading' ? '取消等待' : '停止播放'}}</button>
+      </view>
+      <text wx:if="{{reply}}" class="reply"><text class="reply-label">你说　</text>{{reply}}</text>
+    </view>
+    <block wx:if="{{!step.done}}">
+      <view class="section panel">
+        <view class="row between"><text class="card-title">{{canSpeak ? '轮到你说' : '用英文回答'}}</text><button class="text-action" bindtap="act" data-action="hint">{{hint ? '收起提示' : '给我提示'}}</button></view>
+        <text wx:if="{{hint}}" class="hint">{{step.hint}}</text>
+        <button wx:if="{{canSpeak}}" class="primary {{recording ? 'recording' : ''}}" bindtap="act" data-action="record" disabled="{{busy}}">
+          {{recording ? (audioState === 'limit' ? '发送这段录音' : '说好了，发送') : '点一下，开始说'}}
+        </button>
+        <button wx:if="{{recording || audioState === 'recognizing'}}" class="subtle" bindtap="act" data-action="stop">{{recording ? '取消这段录音' : '取消识别'}}</button>
+        <button wx:if="{{canSpeak && !recording && !busy}}" class="text-action centered" bindtap="act" data-action="typing">{{typing ? '收起输入框' : '用文字回答'}}</button>
+        <view wx:if="{{(typing || !canSpeak) && !recording && audioState !== 'recognizing'}}" class="input-row">
+          <input class="answer-input" value="{{draft}}" placeholder="输入你的英文回答" bindinput="draft" bindconfirm="sendText" confirm-type="send" maxlength="360" />
+          <button class="secondary compact" bindtap="act" data-action="sendText" disabled="{{busy}}">发送</button>
+        </view>
+      </view>
+      <button class="subtle" bindtap="act" data-action="quiz" disabled="{{recording || audioState === 'recognizing'}}">{{canPlay ? '跳过口语，做听力小测' : '跳过对话，做字幕小测'}}</button>
+    </block>
+    <button wx:else class="primary section" bindtap="act" data-action="quiz">{{canPlay ? '进入听力小测' : '进入字幕小测'}}<view class="chevron light"></view></button>
+  </block>
+
+  <block wx:elif="{{page === 'quiz'}}">
+    <view class="page-heading"><text class="caption">{{course.title}}</text><text class="page-title">{{canPlay ? '听力小测' : '字幕小测'}}</text></view>
+    <view class="panel">
+      <view class="row between"><text class="card-title">{{canPlay ? '听一段新对话' : '阅读英文字幕'}}</text><text wx:if="{{canPlay}}" class="audio-status">{{audioState === 'idle' ? '请选择答案' : audioLabel}}</text></view>
+      <text wx:if="{{subtitle || !canPlay}}" class="english">{{course.quiz.en}}</text>
+      <view class="actions" wx:if="{{canPlay}}">
+        <button class="secondary compact" bindtap="act" data-action="replay" disabled="{{!canPlay || busy}}">再听一次</button>
+        <button wx:if="{{canPlay}}" class="secondary compact" bindtap="act" data-action="slow" disabled="{{!canPlay || busy}}">慢一点</button>
+        <button wx:if="{{canPlay}}" class="secondary compact" bindtap="act" data-action="subtitle">{{subtitle ? '收起字幕' : '看英文字幕'}}</button>
+        <button wx:if="{{playing}}" class="subtle compact" bindtap="act" data-action="stop">{{audioState === 'loading' ? '取消等待' : '停止播放'}}</button>
+      </view>
+    </view>
+    <view class="section"><text class="card-title">{{course.quiz.zh}}</text>
+      <button wx:for="{{course.quiz.choices}}" wx:key="*this" class="choice" bindtap="act" data-action="answer" data-value="{{index}}"><text>{{item}}</text><view class="chevron"></view></button>
+    </view>
+  </block>
+
+  <block wx:elif="{{page === 'review'}}">
+    <view class="page-heading"><text class="caption">{{course.title}}</text><text class="page-title">本次练习回顾</text></view>
+    <view class="result-card"><text class="tiny-key">口语任务</text><text class="result-main">{{result.speakingLabel}}</text><text class="body">{{result.feedback}}</text><text class="assist-summary">对话辅助　{{result.assistance}}</text></view>
+    <view class="section panel">
+      <text class="tiny-key">{{canPlay ? '听力小测' : '字幕小测'}} · 首次作答</text><text class="card-title">{{result.correct ? '答对了' : '一起看一看'}}</text>
+      <text class="body result-line">你的选择　{{result.choice}}</text>
+      <text class="small muted">{{!canPlay ? '本次使用英文字幕作答' : (result.quizHelp ? '已使用听力辅助' : '未使用重听、慢速或字幕')}}</text>
+      <text wx:if="{{!result.correct}}" class="body result-line">正确答案　{{result.answer}}</text>
+      <text class="translation">{{course.quiz.explanation}}</text>
+    </view>
+    <view class="section panel">
+      <view class="row between"><text class="card-title">{{canSpeak || canPlay ? '再练一句' : '本课例句'}}</text><text wx:if="{{audioState !== 'idle'}}" class="audio-status">{{audioLabel}}</text></view>
+      <text class="english">{{course.model}}</text>
+      <view wx:if="{{canPlay || canSpeak}}" class="actions">
+        <button wx:if="{{canPlay && !recording}}" class="secondary compact" bindtap="act" data-action="model" disabled="{{!canPlay || busy}}">听示范</button>
+        <button wx:if="{{canSpeak && (!retryText || recording)}}" class="secondary compact" bindtap="act" data-action="record" disabled="{{busy}}">{{recording ? '说好了，发送' : '跟着说一次'}}</button>
+        <button wx:if="{{playing || recording || audioState === 'recognizing'}}" class="subtle compact" bindtap="act" data-action="stop">{{recording ? '取消录音' : (audioState === 'recognizing' ? '取消识别' : (audioState === 'loading' ? '取消等待' : '停止播放'))}}</button>
+      </view>
+      <text wx:if="{{retryText}}" class="reply"><text class="reply-label">你说　</text>{{retryText}}</text>
+    </view>
+    <button class="primary section" bindtap="act" data-action="home">完成，回到首页</button>
+    <button class="subtle" bindtap="act" data-action="restart">换一组，再练一次</button>
+  </block>
+
+  <block wx:elif="{{page === 'history'}}">
+    <view class="page-heading"><text class="page-title">我的练习记录</text><text class="lead">本周已完成 {{weekCount}} 次练习</text></view>
+    <view class="segments">
+      <button class="segment {{filter === 'all' ? 'selected' : ''}}" bindtap="act" data-action="filter" data-value="all">全部</button>
+      <button wx:for="{{scenes}}" wx:key="id" class="segment {{filter === item.id ? 'selected' : ''}}" bindtap="act" data-action="filter" data-value="{{item.id}}">{{item.title}}</button>
+    </view>
+    <view class="segments">
+      <button class="segment {{period === 'all' ? 'selected' : ''}}" bindtap="act" data-action="period" data-value="all">近 30 天</button>
+      <button class="segment {{period === 'week' ? 'selected' : ''}}" bindtap="act" data-action="period" data-value="week">本周</button>
+      <button class="segment {{period === 'today' ? 'selected' : ''}}" bindtap="act" data-action="period" data-value="today">今天</button>
+    </view>
+    <view wx:if="{{!rows.length}}" class="empty section"><text class="card-title">没有符合条件的记录</text><text class="lead">可以切换筛选条件，或完成一次练习。</text></view>
+    <view wx:for="{{rows}}" wx:key="id" class="panel section">
+      <view class="row between"><text class="tiny-key">{{item.sceneTitle}}</text><text class="small muted">{{item.date}}</text></view>
+      <text class="card-title">{{item.title}}</text>
+      <text class="body result-line">口语　{{item.speakingLabel}}</text>
+      <text class="body result-line">听力　{{item.listeningLabel}}</text>
+      <view class="row between history-end"><text class="small muted">{{item.duration}}</text><button class="text-action" bindtap="act" data-action="retry" data-value="{{item.id}}">再练一次<view class="chevron"></view></button></view>
+    </view>
+    <view wx:if="{{weekCount}}" class="section panel">
+      <text class="card-title">本周练习摘要</text><text class="summary-copy">{{summary}}</text>
+      <button class="secondary" bindtap="act" data-action="share">复制本周摘要</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{page === 'settings'}}">
+    <view class="page-heading"><text class="page-title">练习设置</text></view>
+    <text class="group-title">声音与显示</text>
+    <view class="option-group">
+      <button class="option" bindtap="act" data-action="large" aria-label="大字显示，{{large ? '已开启' : '已关闭'}}"><text class="option-name">大字显示</text><view class="switch {{large ? 'on' : ''}}"><view></view></view></button>
+      <button class="option" bindtap="act" data-action="guided" aria-label="引导模式，{{guided ? '已开启' : '已关闭'}}"><view class="option-copy"><text class="option-name">引导模式</text><text class="option-desc">短句和自然慢速</text></view><view class="switch {{guided ? 'on' : ''}}"><view></view></view></button>
+      <button wx:if="{{canFamily}}" class="option" bindtap="act" data-action="family" aria-label="家庭音色，{{family ? '已开启' : '已关闭'}}"><view class="option-copy"><text class="option-name">家庭音色</text><text class="option-desc">{{voiceLabel}}</text></view><view class="switch {{family ? 'on' : ''}}"><view></view></view></button>
+      <view wx:else class="option"><text class="option-name">当前音色</text><text class="option-desc align-end">{{voiceLabel}}</text></view>
+    </view>
+    <text class="group-title">练习记录</text>
+    <view class="option-group">
+      <button class="option" bindtap="act" data-action="syncToggle" disabled="{{!cloudReady || syncing}}"><view class="option-copy"><text class="option-name">云端同步</text><text class="option-desc">{{cloudMessage}}</text></view><view class="switch {{status.enabled ? 'on' : ''}}"><view></view></view></button>
+      <button wx:if="{{status.enabled}}" class="option" bindtap="act" data-action="syncNow" disabled="{{syncing || !cloudReady}}"><view class="option-copy"><text class="option-name">{{syncing ? '正在同步' : '立即同步'}}</text><text wx:if="{{status.pending || status.last}}" class="option-desc">{{status.pending ? '有待同步的记录' : (status.last === '尚未同步' ? status.last : '上次同步　' + status.last)}}</text></view><view class="chevron"></view></button>
+      <button class="option" bindtap="act" data-action="clear" disabled="{{syncing}}"><text class="option-name">清除练习记录</text><view class="chevron"></view></button>
+    </view>
+    <text class="group-title">隐私与帮助</text>
+    <view class="option-group">
+      <button class="option" bindtap="act" data-action="privacy"><text class="option-name">隐私与数据说明</text><view class="chevron"></view></button>
+      <button wx:if="{{consented}}" class="option" bindtap="act" data-action="revoke"><text class="option-name">撤回录音同意</text><view class="chevron"></view></button>
+      <button wx:if="{{cloudReady}}" class="option" bindtap="act" data-action="copyId"><text class="option-name">复制我的账户标识</text><view class="chevron"></view></button>
+      <button class="option" bindtap="act" data-action="feedback"><text class="option-name">反馈与开源项目</text><view class="chevron"></view></button>
+    </view>
+  </block>
+</view>
